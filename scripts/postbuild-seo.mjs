@@ -39,8 +39,8 @@ function canonicalOneLiner() {
   // Fallback: homepage meta description from the built index.html.
   try {
     const home = readFileSync(join(DIST, "index.html"), "utf8");
-    const m = home.match(/<meta name="description" content="([^"]+)"/);
-    if (m) return m[1];
+    const description = extractDescription(home);
+    if (description) return description;
   } catch {}
   return "ClinicFlow — תוכנה לניהול קליניקה שעובדת אופליין, בתשלום חד־פעמי וללא מנוי.";
 }
@@ -88,7 +88,7 @@ function dedupeHead(html) {
 // Text extraction (for llms-full.txt)
 // ---------------------------------------------------------------------------
 function pageText(html) {
-  let body = html;
+  let body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html;
   const rootStart = body.indexOf('<div id="root">');
   if (rootStart !== -1) body = body.slice(rootStart);
   return body
