@@ -30,7 +30,7 @@ export function syncGoogleAnalytics() {
   }
   if (!window.gtag) {
     window.dataLayer = window.dataLayer || [];
-    window.gtag = (...args: unknown[]) => { window.dataLayer?.push(args); };
+    window.gtag = function () { window.dataLayer?.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('config', MEASUREMENT_ID, { send_page_view: false });
     const script = document.createElement('script');
@@ -40,7 +40,14 @@ export function syncGoogleAnalytics() {
   }
   window.gtag('consent', 'update', { analytics_storage: 'granted' });
   if (lastPath !== path) {
-    window.gtag('event', 'page_view', { page_path: path, page_location: `${window.location.origin}${path}` });
+    const campaign = new URLSearchParams(window.location.search);
+    window.gtag('event', 'page_view', {
+      page_path: path,
+      page_location: `${window.location.origin}${path}`,
+      ...(campaign.has('utm_source') && { campaign_source: campaign.get('utm_source') }),
+      ...(campaign.has('utm_medium') && { campaign_medium: campaign.get('utm_medium') }),
+      ...(campaign.has('utm_campaign') && { campaign_name: campaign.get('utm_campaign') }),
+    });
     lastPath = path;
   }
 }
