@@ -37,7 +37,7 @@ export function Footer() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 sm:gap-12">
           {/* Links */}
           <div>
-            <h4 className="text-xl font-semibold mb-6">קישורים</h4>
+            <h2 className="text-xl font-semibold mb-6">קישורים</h2>
             <ul className="space-y-4">
               <li>
                 <a href="/blog" className="text-[#b8d4e6] hover:text-white transition-colors">
@@ -79,7 +79,7 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h4 className="text-xl font-semibold mb-6">מדיניות</h4>
+            <h2 className="text-xl font-semibold mb-6">מדיניות</h2>
             <ul className="space-y-4">
               <li>
                 <a href="/terms" className="text-[#b8d4e6] hover:text-white transition-colors">
@@ -106,7 +106,7 @@ export function Footer() {
 
           {/* Guides & comparisons */}
           <div>
-            <h4 className="text-xl font-semibold mb-6">מדריכים והשוואות</h4>
+            <h2 className="text-xl font-semibold mb-6">מדריכים והשוואות</h2>
             <ul className="space-y-4">
               <li>
                 <a href="/tikun-13-guide" className="text-[#b8d4e6] hover:text-white transition-colors">
@@ -153,7 +153,7 @@ export function Footer() {
 
           {/* Solutions by profession */}
           <div>
-            <h4 className="text-xl font-semibold mb-6">פתרונות לפי תחום</h4>
+            <h2 className="text-xl font-semibold mb-6">פתרונות לפי תחום</h2>
             <ul className="space-y-4">
               <li>
                 <a href="/clinic-software-for-psychologists" className="text-[#b8d4e6] hover:text-white transition-colors">
@@ -195,7 +195,7 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-xl font-semibold mb-6">צור/י קשר</h4>
+            <h2 className="text-xl font-semibold mb-6">צור/י קשר</h2>
             <ul className="space-y-4">
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#b8d4e6] hover:text-white transition-colors break-all">
