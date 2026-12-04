@@ -5,7 +5,7 @@ import { LazyImage } from '@/app/components/ui/lazy-image';
 import { blogPosts, categoryColors } from '@/app/data/blog-posts';
 import { Seo, SITE_ORIGIN } from '@/app/components/Seo';
 
-const BLOG_TITLE = 'בלוג לניהול קליניקה פרטית – מדריכים לרופאים ומטפלים | ClinicFlow';
+const BLOG_TITLE = 'ניהול קליניקה פרטית – מדריכים לרופאים ומטפלים | ClinicFlow';
 const BLOG_DESCRIPTION =
   'מדריכים מעשיים לרופאים ומטפלים בקליניקה פרטית: ניהול מרפאה, תיעוד רפואי, פרטיות נתוני מטופלים לפי תיקון 13, תמחור ושיווק — מהבלוג של ClinicFlow.';
 
