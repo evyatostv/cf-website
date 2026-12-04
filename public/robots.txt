@@ -1,4 +1,10 @@
 User-agent: *
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: Bingbot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
 Allow: /
 
 # Keep app & auth pages out of the index — focus crawl budget on marketing pages
@@ -18,24 +24,5 @@ Disallow: /download
 Disallow: /premium
 Disallow: /unsubscribe
 Disallow: /whats-new
-
-# Explicitly welcome AI / answer-engine crawlers (GEO)
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Bingbot
-Allow: /
 
 Sitemap: https://www.clinic-flow.co.il/sitemap.xml
