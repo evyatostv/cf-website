@@ -51,7 +51,7 @@ export function Hero() {
                 whileTap={{ scale: 0.98 }}
                 className="group relative w-full sm:w-auto px-10 py-5 bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white rounded-2xl shadow-lg shadow-[#0d47a1]/20 hover:shadow-xl hover:shadow-[#0d47a1]/30 transition-colors duration-300 text-lg font-medium"
               >
-                <span className="relative z-10">השוו חבילות ומחירים</span>
+                <span className="relative z-10">למחיר הרישיון ולפרטי הרכישה</span>
                 <ArrowLeft className="relative z-10 inline-block mr-2 w-5 h-5" aria-hidden="true" />
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-[#0a3a85] to-[#006d77] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </motion.button>
