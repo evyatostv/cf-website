@@ -133,6 +133,11 @@ const page: ContentPageData = {
   related: [
     { label: "תיק רפואי ממוחשב לרופא פרטי", to: "/electronic-medical-record-private-doctor" },
     { label: "איך לעבור מ־Word ו־Excel לתיק רפואי מסודר", to: "/blog/word-excel-to-medical-record" },
+    { label: "ניהול מרפאה קרדיולוגית", to: "/clinic-software-for-cardiologists" },
+    { label: "ניהול מרפאה נוירולוגית", to: "/clinic-software-for-neurologists" },
+    { label: "ניהול מרפאה אורתופדית", to: "/clinic-software-for-orthopedists" },
+    { label: "ניהול מרפאה גינקולוגית", to: "/clinic-software-for-gynecologists" },
+    { label: "ניהול מרפאה לרפואת עור", to: "/clinic-software-for-dermatologists" },
     { label: "כל התכונות של ClinicFlow", to: "/features" },
     { label: "תוכנה לניהול קליניקה שעובדת אופליין", to: "/offline-clinic-software" },
     { label: "תוכנה לניהול קליניקה ללא מנוי", to: "/clinic-software-no-subscription" },
