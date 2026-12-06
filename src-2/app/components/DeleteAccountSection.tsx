@@ -5,6 +5,7 @@ import { mapAuthError } from '@/lib/auth-errors';
 import { Captcha, CaptchaHandle } from '@/app/components/Captcha';
 import { downloadUserData } from '@/lib/data-export';
 import { Trash2, ShieldAlert, X, Clock, AlertTriangle, Download } from 'lucide-react';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 type DeletionRequest = {
   id: string;
@@ -101,6 +102,7 @@ export function DeleteAccountSection() {
       .eq('status', 'pending')
       .maybeSingle();
     setRequest((data as DeletionRequest) ?? null);
+    capturePostHogEvent('account_deletion_requested');
     return true;
   }
 

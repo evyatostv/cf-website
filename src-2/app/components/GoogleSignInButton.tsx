@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 // Google's official 4-color "G" mark.
 function GoogleIcon() {
@@ -34,6 +35,7 @@ export function GoogleSignInButton({
   const handleClick = async () => {
     setLoading(true);
     try {
+      capturePostHogEvent('google_sign_in_started');
       await signInWithGoogle(redirectUrl);
       // Browser redirects to Google; nothing else runs on success.
     } catch (err: any) {

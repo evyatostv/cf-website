@@ -8,6 +8,7 @@ import { Captcha, CaptchaHandle } from '@/app/components/Captcha';
 import { mapAuthError } from '@/lib/auth-errors';
 import { safeRedirect } from '@/lib/safe-redirect';
 import { serverRateLimit, checkRateLimit } from '@/lib/rate-limit';
+import { capturePostHogEvent, logPostHogInfo } from '@/lib/posthog';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -63,6 +64,11 @@ export function LoginPage() {
     try {
       const data = await signIn(email, password, captchaToken);
       const onboarded = data?.user?.user_metadata?.onboarded;
+      capturePostHogEvent('login_succeeded', { method: 'password' });
+      logPostHogInfo('password login completed', {
+        auth_method: 'password',
+        onboarding_required: !onboarded,
+      });
       if (!onboarded) {
         navigate(`/complete-profile?redirect=${encodeURIComponent(target)}`);
       } else {

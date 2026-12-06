@@ -1,4 +1,5 @@
 import "@/instrument";
+import "@/lib/posthog";
 import hosting from "../vercel.json";
 
 import { ViteReactSSG } from "vite-react-ssg";

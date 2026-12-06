@@ -10,6 +10,7 @@ import { evaluatePassword } from '@/lib/password';
 import { GoogleSignInButton } from '@/app/components/GoogleSignInButton';
 import { Captcha, CaptchaHandle } from '@/app/components/Captcha';
 import { mapAuthError } from '@/lib/auth-errors';
+import { capturePostHogEvent, logPostHogInfo } from '@/lib/posthog';
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -97,6 +98,12 @@ export function SignupPage() {
         return;
       }
       if (!data.user) throw new Error('Signup failed');
+      capturePostHogEvent('signup_completed', {
+        email_confirmation_required: !data.session,
+      });
+      logPostHogInfo('account registration completed', {
+        email_confirmation_required: !data.session,
+      });
 
       // If a session was returned (email confirmation disabled), go straight to
       // the onboarding step. Otherwise show the "confirm your email" success

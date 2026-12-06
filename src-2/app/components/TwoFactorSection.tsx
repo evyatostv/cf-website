@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ShieldCheck, ShieldAlert, X } from 'lucide-react';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 // Two-factor authentication (TOTP authenticator app) via Supabase MFA.
 // Enable → scan QR / enter secret in an authenticator app → confirm a 6-digit
@@ -96,6 +97,7 @@ export function TwoFactorSection() {
       setCode('');
       setQr('');
       setSecret('');
+      capturePostHogEvent('two_factor_enabled');
       await refresh();
     } catch {
       setError('הקוד שגוי או שפג תוקפו. נסו שוב.');
@@ -119,6 +121,7 @@ export function TwoFactorSection() {
     try {
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) throw error;
+      capturePostHogEvent('two_factor_disabled');
       await refresh();
     } catch (e: any) {
       setError(e?.message || 'שגיאה בכיבוי אימות דו-שלבי');
