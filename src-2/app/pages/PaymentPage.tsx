@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { AlertCircle, Shield, ArrowLeft, Check, Lock, Loader2 } from 'lucide-react';
 import { supabase, logPolicyAcceptance, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { mapAuthError } from '@/lib/auth-errors';
+import { capturePostHogEvent, logPostHogInfo } from '@/lib/posthog';
 
 const PLAN_INFO: Record<string, { name: string; features: string[] }> = {
   forever: {
@@ -182,6 +183,19 @@ function AccountCheckout() {
         setProcessing(false);
         return;
       }
+      // Record the verified checkout redirect without including the hosted URL or contact details.
+      capturePostHogEvent('checkout_initiated', {
+        plan,
+        quantity,
+        operating_system: targetOs,
+        is_upgrade: isUpgrade,
+      });
+      logPostHogInfo('hosted checkout redirect started', {
+        plan,
+        quantity,
+        operating_system: targetOs,
+        is_upgrade: isUpgrade,
+      });
       // Redirect to the provider checkout page.
       window.location.href = data.paymentUrl;
     } catch (err: any) {

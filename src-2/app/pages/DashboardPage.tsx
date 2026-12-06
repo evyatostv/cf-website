@@ -10,6 +10,7 @@ import { DesktopSupportLink } from '@/app/components/DesktopSupportLink';
 import { DeleteAccountSection } from '@/app/components/DeleteAccountSection';
 import { DataExportSection } from '@/app/components/DataExportSection';
 import { TwoFactorSection } from '@/app/components/TwoFactorSection';
+import { capturePostHogEvent } from '@/lib/posthog';
 // MFA is now enforced by the route-level RequireAuth guard (requireMfa).
 
 import { motion, AnimatePresence } from 'motion/react';
@@ -109,6 +110,7 @@ export function DashboardPage() {
       }
       // The URL is short-lived and issued only by the access-gated Edge
       // Function; installer objects remain private in Supabase Storage.
+      capturePostHogEvent('installer_download_started', { operating_system: finalOs });
       window.location.href = payload.downloadUrl;
       
       // Show SmartScreen guide modal only after downloading an .exe installer

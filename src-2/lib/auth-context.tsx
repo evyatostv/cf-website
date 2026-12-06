@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { getPostHogClient } from './posthog';
 import { supabase } from './supabase';
 
 interface AuthContextType {
@@ -18,13 +19,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const trackedUserId = useRef<string | null>(null);
 
   useEffect(() => {
     let revision = 0;
+    const syncPostHogIdentity = (current: Session | null) => {
+      const nextUserId = current?.user.id.trim() || null;
+      if (nextUserId === trackedUserId.current) return;
+
+      const previousUserId = trackedUserId.current;
+      trackedUserId.current = nextUserId;
+
+      void getPostHogClient().then((posthog) => {
+        // Ignore an outdated async SDK resolution after a later auth transition.
+        if (!posthog || nextUserId !== trackedUserId.current) return;
+
+        // Reset only after an authenticated session ends or a different account replaces it.
+        if (previousUserId) posthog.reset();
+        if (!current || !nextUserId) return;
+
+        const fullName = current.user.user_metadata.full_name;
+        posthog.identify(nextUserId, {
+          ...(typeof current.user.email === 'string' && current.user.email.trim()
+            ? { email: current.user.email.trim() }
+            : {}),
+          ...(typeof fullName === 'string' && fullName.trim() ? { name: fullName.trim() } : {}),
+        });
+      });
+    };
     const showSession = (current: Session | null) => {
       setSession(current);
       setUser(current?.user ?? null);
       setLoading(false);
+      // The Supabase UUID is the stable distinct ID; PII is limited to person properties.
+      syncPostHogIdentity(current);
     };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, current) => {
       const observed = ++revision;

@@ -6,6 +6,7 @@ import { trackLeadEvent } from '@/lib/meta-pixel';
 import { readStoredAttribution } from '@/app/components/AttributionCapture';
 import { CONTACT_WHATSAPP_URL } from '@/app/config/site';
 import { Seo } from '@/app/components/Seo';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 export const PRACTICE_OPTIONS = ['רופא/ה שעובד/ת לבד', 'רופא/ה עם מזכירות', 'קליניקה עם כמה רופאים'];
 export const SYSTEM_OPTIONS = ['Word / Excel / נייר', 'תוכנה קיימת', 'עדיין מקימים את הפעילות'];
@@ -30,7 +31,11 @@ export function DoctorLeadPage() {
   useEffect(() => { title.current?.focus(); }, [step, done]);
 
   const advance = () => {
-    if (!started.current) { trackLeadEvent('LeadFormStart'); started.current = true; }
+    if (!started.current) {
+      trackLeadEvent('LeadFormStart');
+      capturePostHogEvent('lead_form_started');
+      started.current = true;
+    }
     setError('');
     setStep((value) => value + 1);
   };
@@ -56,6 +61,7 @@ export function DoctorLeadPage() {
       });
       if (!result.ok) { setError(result.error || 'הפנייה לא נשמרה. נסו שוב.'); return; }
       trackLeadEvent('Lead');
+      capturePostHogEvent('lead_form_submitted');
       navigate('/start/thanks', { replace: true });
     } catch {
       setError('לא הצלחנו לשמור את הפנייה. הפרטים נשארו כאן — אפשר לנסות שוב.');

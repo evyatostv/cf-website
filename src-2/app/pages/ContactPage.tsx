@@ -8,6 +8,7 @@ import { Seo, SITE_NAME, SITE_ORIGIN } from "@/app/components/Seo";
 import { readStoredAttribution } from "@/app/components/AttributionCapture";
 import { DemoAvailability } from "@/app/components/DemoAvailability";
 import { trackMarketingEvent } from '@/lib/marketing-analytics';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 const CONTACT_COPY = {
   general: {
@@ -112,6 +113,9 @@ export function ContactPage() {
       }
 
       trackMarketingEvent('contact_submitted', 'contact_form');
+      capturePostHogEvent('contact_form_submitted', {
+        inquiry_type: intent === 'demo' || intent === 'partnership' ? intent : 'general',
+      });
       setSuccess(true);
       setFormData({ name: "", email: "", phone: "", clinicName: "", message: "" });
     } catch {

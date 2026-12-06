@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { downloadUserData } from '@/lib/data-export';
 import { Download, FileText } from 'lucide-react';
+import { capturePostHogEvent } from '@/lib/posthog';
 
 // Lets a user download a copy of everything we hold on them (account + UID,
 // licensing, purchases, consent) as a single JSON file — a "keep a record before
@@ -17,6 +18,7 @@ export function DataExportSection() {
     setError(null);
     try {
       await downloadUserData(user);
+      capturePostHogEvent('data_export_downloaded');
     } catch {
       setError('הורדת המידע נכשלה. בדקו את החיבור ונסו שוב.');
     } finally {

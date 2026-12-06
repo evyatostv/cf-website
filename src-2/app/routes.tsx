@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import { isRouteErrorResponse, useRouteError } from "react-router";
 import * as Sentry from "@sentry/react";
 import type { RouteRecord } from "vite-react-ssg";
+import { captureRouteException } from "@/lib/posthog";
 function RedirectToNoSubscription() {
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -76,6 +78,37 @@ function RootProviders() {
   );
 }
 
+// React Router catches route rendering and data errors before browser-level
+// exception autocapture. This single root boundary reports genuine exceptions;
+// intentionally thrown route responses and SSR's redacted error are not errors to ingest.
+function RootRouteErrorBoundary() {
+  const error = useRouteError();
+  const shouldCapture = !isRouteErrorResponse(error) && !(error instanceof Error && error.message === "Unexpected Server Error");
+
+  useEffect(() => {
+    if (shouldCapture) captureRouteException(error);
+  }, [error, shouldCapture]);
+
+  return (
+    <div dir="rtl" style={{ padding: 24, textAlign: "center" }}>
+      <p style={{ marginBottom: 12 }}>אירעה תקלה — רעננו את העמוד.</p>
+      <button
+        onClick={() => window.location.reload()}
+        style={{
+          padding: "8px 20px",
+          borderRadius: 8,
+          border: "none",
+          background: "#0d47a1",
+          color: "#fff",
+          cursor: "pointer",
+        }}
+      >
+        רענון העמוד
+      </button>
+    </div>
+  );
+}
+
 // Content-page routes are auto-collected from the registry (see
 // src-2/app/content/registry.ts). Each renders <ContentPage data={...} />
 // with the site chrome (they are children of the Layout root).
@@ -89,6 +122,7 @@ export const routes: RouteRecord[] = [
   {
     path: "/",
     element: <RootProviders />,
+    ErrorBoundary: RootRouteErrorBoundary,
     children: [
       { path: "start", lazy: () => import("@/app/pages/DoctorLeadPage").then((m) => ({ Component: m.DoctorLeadPage })) },
       { path: "start/thanks", lazy: () => import("@/app/pages/DoctorLeadPage").then((m) => ({ Component: m.DoctorLeadPage })) },
