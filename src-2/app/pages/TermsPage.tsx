@@ -10,7 +10,7 @@ export function TermsPage() {
       />
       <div className="container mx-auto px-6 max-w-4xl">
         <h1 className="text-4xl font-bold text-[#1a2332] mb-2">תנאי שימוש</h1>
-        <p className="text-sm text-[#6b7c93] mb-10">עדכון אחרון: אפריל 2026 | גרסת מדיניות: 1.0</p>
+        <p className="text-sm text-[#6b7c93] mb-10">עדכון אחרון: 7 בדצמבר 2026 | גרסת מדיניות: 1.1</p>
 
         <div className="prose prose-lg max-w-none space-y-10 text-[#1a2332]">
 
@@ -74,9 +74,13 @@ export function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold mb-3">5. שאלות ופניות</h2>
+            <h2 className="text-2xl font-semibold mb-3">5. תמיכה טכנית ושאלות</h2>
             <p className="text-[#4a5568] leading-relaxed">
-              הרישיון הוא חד-פעמי ואינו כולל תמיכה טכנית שוטפת או עדכונים עתידיים.
+              ברכישות חדשות החל מ־7 בדצמבר 2026, הרכישה כוללת תמיכה טכנית בהתקנה ובשימוש בתוכנה למשך 12 חודשים ממועד הרכישה.
+              רישיון לצמיתות אינו כולל תמיכה טכנית ללא הגבלת זמן. סיום תקופת התמיכה אינו מבטל את הרישיון לגרסה שנרכשה.
+              לאחר תקופה זו, תמיכה נוספת כפופה לזמינות ולהסכמה נפרדת מראש על היקף השירות ומחירו, ככל שיוצע. אין חידוש או חיוב אוטומטי.
+              התמיכה אינה כוללת התחייבות לפיתוח מותאם אישית, לעדכונים עתידיים או לגרסאות חדשות.
+              לגבי רכישות קודמות, אין בעדכון זה כדי לגרוע מהתחייבויות שניתנו בעת הרכישה או מזכויות על פי דין.
               לשאלות כלליות ניתן לפנות ל-<a href="mailto:contact@clinic-flow.co.il" className="text-[#0d47a1] hover:underline">contact@clinic-flow.co.il</a> — אין התחייבות לזמן תגובה.
             </p>
           </section>

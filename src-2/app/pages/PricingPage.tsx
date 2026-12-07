@@ -42,7 +42,7 @@ const clinicFlowTiers = [
       { name: "פריסה והטמעה מותאמת", description: "", included: true },
       { name: "אינטגרציות לפי הצורך והיתכנות", description: "", included: true },
       { name: "מיתוג ועיצוב מותאמים", description: "", included: true },
-      { name: "ליווי ותמיכה בעדיפות", description: "", included: true },
+      { name: "תמיכה טכנית ל־12 חודשים", description: "ממועד הרכישה, בהתקנה ובשימוש בתוכנה. הרישיון לגרסה שנרכשה נשאר בתוקף גם לאחר סיום התמיכה.", included: true },
     ],
   },
 ];
