@@ -40,6 +40,7 @@ export function Seo({ title, description, canonicalPath, ogImage, jsonLd, noinde
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_ORIGIN}/#organization`,
     name: SITE_NAME,
     url: SITE_ORIGIN,
     logo: image,

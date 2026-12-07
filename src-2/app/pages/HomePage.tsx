@@ -10,9 +10,20 @@ import { Seo, SITE_ORIGIN } from "@/app/components/Seo";
 const HOME_DESCRIPTION =
   "תוכנה פשוטה לרופאים עצמאיים שמרכזת תיקי מטופלים, יומן תורים, תיעוד, מסמכים וניהול כספי — בלי מנוי חודשי.";
 
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_ORIGIN}/#website`,
+  url: `${SITE_ORIGIN}/`,
+  name: "ClinicFlow",
+  inLanguage: "he-IL",
+  publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+};
+
 const SOFTWARE_APP_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": `${SITE_ORIGIN}/#software`,
   name: "ClinicFlow",
   applicationCategory: ["MedicalApplication", "BusinessApplication"],
   operatingSystem: "Windows, macOS",
@@ -36,7 +47,7 @@ export function HomePage() {
         title="תוכנה לניהול מרפאה פרטית לרופאים – ללא מנוי | ClinicFlow ישראל"
         description={HOME_DESCRIPTION}
         canonicalPath="/"
-        jsonLd={[SOFTWARE_APP_JSON_LD]}
+        jsonLd={[WEBSITE_JSON_LD, SOFTWARE_APP_JSON_LD]}
       />
       <Hero />
       <section id="product-video" className="scroll-mt-24 py-16 sm:py-24 bg-white">
