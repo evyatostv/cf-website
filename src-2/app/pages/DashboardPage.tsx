@@ -15,7 +15,7 @@ import { capturePostHogEvent } from '@/lib/posthog';
 
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Download, LogOut, Clock, CheckCircle2, XCircle, AlertCircle,
+  Download, LogOut, Clock, CheckCircle2, XCircle, AlertCircle, FileText,
   BookOpen, MessageCircle, Monitor, HardDrive, Cpu, RefreshCw,
   Star, ArrowLeft, Shield, Zap, ChevronDown, ChevronUp, ArrowUpCircle,
   X, Check
@@ -24,6 +24,7 @@ import {
 const QUICK_ACTIONS = [
   { icon: Download, title: 'הורדת התוכנה', desc: 'התקן את המערכת על המחשב שלך', action: 'download' },
   { icon: BookOpen, title: 'מדריך למשתמש', desc: 'למד איך להפיק את המירב', action: 'guide' },
+  { icon: FileText, title: 'יצירת תבנית אישית עם AI', desc: 'שאלות מותאמות, יצירת קובץ וייבוא לאפליקציה', action: 'template' },
   { icon: MessageCircle, title: 'תמיכה טכנית', desc: 'צור קשר עם הצוות', action: 'support' },
 ];
 
@@ -358,6 +359,7 @@ export function DashboardPage() {
                         onClick={() => {
                           if (action === 'download') handleDownload();
                           else if (action === 'guide') window.location.assign(GETTING_STARTED_URL);
+                          else if (action === 'template') navigate('/template-guide');
                           else if (action === 'support') window.location.href = 'mailto:contact@clinic-flow.co.il';
                         }}
                         className="flex items-center gap-4 p-4 rounded-xl hover:bg-[#f5f7f9] border border-transparent hover:border-[#e1e6ec] transition text-right w-full"

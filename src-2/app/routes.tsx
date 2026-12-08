@@ -138,6 +138,7 @@ export const routes: RouteRecord[] = [
         path: "features",
         lazy: () => import("@/app/pages/FeaturesPage").then((m) => ({ Component: m.FeaturesPage })),
       },
+      { path: "template-guide", lazy: () => import("@/app/pages/TemplateGuidePage").then((m) => ({ Component: m.TemplateGuidePage })) },
       {
         path: "about",
         lazy: () => import("@/app/pages/AboutPage").then((m) => ({ Component: m.AboutPage })),

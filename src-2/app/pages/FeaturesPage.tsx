@@ -143,6 +143,11 @@ export function FeaturesPage() {
           ))}
         </div>
 
+        <div className="mt-10 rounded-2xl border border-[#bfd0e7] bg-[#f3f7fc] p-6 sm:p-8 text-center">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#1a2332] mb-2">רוצים מסמך שמתאים בדיוק למרפאה?</h2>
+          <p className="text-[#52657d] mb-5">העתיקו prompt לכלי AI שיברר את הצרכים שלכם ויכין תבנית לייבוא.</p>
+          <Link to="/template-guide" className="inline-flex items-center justify-center rounded-xl bg-[#2756A6] px-6 py-3 font-semibold text-white hover:bg-[#1e468b]">הכנת תבנית אישית עם AI</Link>
+        </div>
         <div className="mt-16 text-center bg-white rounded-2xl p-8 sm:p-12 border border-[#cbd5e1] shadow-sm max-w-3xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#0f172a] mb-3">
             רישיון אחד. כל הכלים. ללא מנוי.
