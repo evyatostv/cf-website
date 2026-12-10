@@ -29,7 +29,9 @@ export const PLAN_LABELS: Record<string, string> = {
   trial: 'ניסיון חינם',
 };
 
-export async function getPaidUserAccess(userId: string): Promise<UserAccess | null> {
+export type DashboardUserAccess = UserAccess & { testLicense?: true };
+
+async function readActiveUserAccess(userId: string): Promise<UserAccess | null> {
   const { data, error } = await supabase
     .from('user_access')
     .select('user_id,plan,is_active,expires_at')
@@ -38,11 +40,35 @@ export async function getPaidUserAccess(userId: string): Promise<UserAccess | nu
 
   if (error) throw error;
   if (!data?.is_active || (data.expires_at && Date.parse(data.expires_at) <= Date.now()) || !['forever', 'basic', 'professional', 'full', 'premium'].includes(data.plan)) return null;
-
-  const { data: hasPurchase, error: purchaseError } = await supabase.rpc('my_verified_desktop_purchase', { p_plan: data.plan });
-  if (purchaseError) throw purchaseError;
-  if (hasPurchase !== true) return null;
   return data;
+}
+
+async function hasVerifiedDesktopPurchase(plan: UserAccess['plan']): Promise<boolean> {
+  const { data, error } = await supabase.rpc('my_verified_desktop_purchase', { p_plan: plan });
+  if (error) throw error;
+  return data === true;
+}
+
+export async function getPaidUserAccess(userId: string): Promise<UserAccess | null> {
+  const access = await readActiveUserAccess(userId);
+  return access && await hasVerifiedDesktopPurchase(access.plan) ? access : null;
+}
+
+// The installer separately enforces entitlement server-side. A Full access row
+// alone is not enough: the authenticated summary must confirm a live test seat.
+export async function getDashboardUserAccess(userId: string): Promise<DashboardUserAccess | null> {
+  const access = await readActiveUserAccess(userId);
+  if (!access) return null;
+  if (await hasVerifiedDesktopPurchase(access.plan)) return access;
+  if (access.plan !== 'full') return null;
+
+  const { data, error } = await supabase.rpc('my_desktop_license_summary');
+  if (error) throw error;
+  const testExpiry = typeof data?.testExpiresAt === 'string' ? Date.parse(data.testExpiresAt) : NaN;
+  if (!Number.isSafeInteger(data?.test) || data.test < 1 || !(testExpiry > Date.now())) return null;
+  const expiresAt = access.expires_at ? Math.min(Date.parse(access.expires_at), testExpiry) : testExpiry;
+  if (!(expiresAt > Date.now())) return null;
+  return { ...access, testLicense: true, expires_at: new Date(expiresAt).toISOString() };
 }
 
 export type Purchase = {
