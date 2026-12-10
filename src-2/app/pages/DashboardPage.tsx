@@ -9,6 +9,7 @@ import { ActiveDevicesSection } from '@/app/components/ActiveDevicesSection';
 import { DesktopSupportLink } from '@/app/components/DesktopSupportLink';
 import { DeleteAccountSection } from '@/app/components/DeleteAccountSection';
 import { DataExportSection } from '@/app/components/DataExportSection';
+import { GooglePasswordSection } from '@/app/components/GooglePasswordSection';
 import { TwoFactorSection } from '@/app/components/TwoFactorSection';
 import { capturePostHogEvent } from '@/lib/posthog';
 // MFA is now enforced by the route-level RequireAuth guard (requireMfa).
@@ -52,8 +53,9 @@ function Card({ children, className = '' }: { children: React.ReactNode; classNa
 export function DashboardPage() {
   const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
+  const userId = user?.id;
   const pageReturn = usePageReturn();
-  const { quote: seatQuote, failed: seatFailed, retry: retrySeats } = useSeatQuote(user?.id, pageReturn);
+  const { quote: seatQuote, failed: seatFailed, retry: retrySeats } = useSeatQuote(userId, pageReturn);
   const [access, setAccess] = useState<UserAccess | null | undefined>(undefined);
   const [licenseSummary, setLicenseSummary] = useState<{
     total: number; activated: number; test: number; testExpiresAt: string | null;
@@ -130,20 +132,20 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (loading) return;
-    if (!user) { navigate('/login'); return; }
+    if (!userId) { navigate('/login'); return; }
     let current = true;
     setAccess(undefined);
     setLookupFailed(false);
-    getPaidUserAccess(user.id).then(result => {
+    getPaidUserAccess(userId).then(result => {
       if (current) setAccess(result);
     }).catch(() => {
       if (current) setLookupFailed(true);
     });
     return () => { current = false; };
-  }, [user, loading, navigate, lookupAttempt, pageReturn]);
+  }, [userId, loading, navigate, lookupAttempt, pageReturn]);
 
   useEffect(() => {
-    if (loading || !user) return;
+    if (loading || !userId) return;
     let current = true;
     setLicenseSummary(undefined);
     supabase.rpc('my_desktop_license_summary').then(({ data, error }) => {
@@ -152,7 +154,7 @@ export function DashboardPage() {
       if (current) setLicenseSummary(null);
     });
     return () => { current = false; };
-  }, [user, loading, lookupAttempt, pageReturn, summaryRevision]);
+  }, [userId, loading, lookupAttempt, pageReturn, summaryRevision]);
 
   const handleSignOut = async () => {
     try { await signOut(); navigate('/'); } catch (err) { console.error(err); }
@@ -479,6 +481,8 @@ export function DashboardPage() {
               </motion.div>
             </div>
           </div>
+
+          <GooglePasswordSection key={user.id} user={user} />
 
           {/* Two-factor authentication */}
           <div className="mt-6">
