@@ -141,7 +141,7 @@ test('Supabase MFA error shows remediation without claiming success', async t =>
   await screen.fill();
   await screen.click('שמירת סיסמה');
   assert.match(screen.host.querySelector('[role="alert"]').textContent, /האימות הדו־שלבי/);
-  assert.equal(screen.host.querySelector('[role="status"]'), null);
+  assert.doesNotMatch(screen.host.textContent, /הסיסמה נשמרה/);
 });
 
 test('account dashboard includes a keyed Google password section', () => {
