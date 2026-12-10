@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { createPasswordRecoveryTracker } from './password-recovery';
 
 // Public anon credentials — safe in the browser (protected by row-level security).
 // Hardcoded as a fallback so the site works even when the host env isn't configured;
@@ -10,6 +11,10 @@ const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string) || FALLBACK_SU
 const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || FALLBACK_SUPABASE_ANON_KEY;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const passwordRecovery = createPasswordRecoveryTracker();
+if (typeof window !== 'undefined') {
+  supabase.auth.onAuthStateChange(passwordRecovery.observe);
+}
 export const SUPABASE_URL = supabaseUrl;
 export const SUPABASE_ANON_KEY = supabaseAnonKey;
 
