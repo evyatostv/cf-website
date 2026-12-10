@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { usePageReturn } from '@/lib/use-page-return';
 import { useAuth } from '@/lib/auth-context';
-import { getPaidUserAccess, UserAccess, PLAN_LABELS, supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
+import { getDashboardUserAccess, DashboardUserAccess, PLAN_LABELS, supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { ActiveDevicesSection } from '@/app/components/ActiveDevicesSection';
 import { DesktopSupportLink } from '@/app/components/DesktopSupportLink';
 import { DeleteAccountSection } from '@/app/components/DeleteAccountSection';
@@ -56,7 +56,7 @@ export function DashboardPage() {
   const userId = user?.id;
   const pageReturn = usePageReturn();
   const { quote: seatQuote, failed: seatFailed, retry: retrySeats } = useSeatQuote(userId, pageReturn);
-  const [access, setAccess] = useState<UserAccess | null | undefined>(undefined);
+  const [access, setAccess] = useState<DashboardUserAccess | null | undefined>(undefined);
   const [licenseSummary, setLicenseSummary] = useState<{
     total: number; activated: number; test: number; testExpiresAt: string | null;
   } | null>();
@@ -109,7 +109,7 @@ export function DashboardPage() {
         return;
       }
       if (!response.ok || !payload.downloadUrl) {
-        throw new Error(payload.error || 'ההורדה זמינה רק לאחר אישור תשלום.');
+        throw new Error(payload.error || 'ההורדה זמינה לבעלי רישיון פעיל.');
       }
       // The URL is short-lived and issued only by the access-gated Edge
       // Function; installer objects remain private in Supabase Storage.
@@ -136,7 +136,7 @@ export function DashboardPage() {
     let current = true;
     setAccess(undefined);
     setLookupFailed(false);
-    getPaidUserAccess(userId).then(result => {
+    getDashboardUserAccess(userId).then(result => {
       if (current) setAccess(result);
     }).catch(() => {
       if (current) setLookupFailed(true);
@@ -174,7 +174,7 @@ export function DashboardPage() {
   if (!user) return null;
 
   const hasActiveAccess = Boolean(access);
-  const planLabel = access ? PLAN_LABELS[access.plan] ?? access.plan : null;
+  const planLabel = access?.testLicense ? 'רישיון בדיקה · גרסה מלאה' : access ? PLAN_LABELS[access.plan] ?? access.plan : null;
   const memberSince = user.created_at ? new Date(user.created_at).toLocaleDateString('he-IL') : '—';
   const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'משתמש';
 
@@ -224,7 +224,7 @@ export function DashboardPage() {
                       </div>
                       <h2 className="text-lg font-bold text-[#1a2332] mb-2">אין רישיון מאומת</h2>
                       <p className="text-[#6b7c93] text-sm max-w-sm mx-auto">
-                        ההורדה זמינה לבעלי רישיון פעיל עם תשלום מאושר. אם כבר שילמת, אפשר לפנות לתמיכה.
+                        ההורדה זמינה לבעלי רישיון פעיל. אם כבר שילמת או שקיבלת רישיון בדיקה, אפשר לפנות לתמיכה.
                       </p>
                       <Link to="/payment?plan=forever" className="underline">לרכישת רישיון</Link>
                     </div>
