@@ -7,10 +7,15 @@ import ts from 'typescript';
 const source = readFileSync(new URL('../supabase/functions/notify-contact/index.ts', import.meta.url), 'utf8');
 const code = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
 const id = '00000000-0000-4000-a000-000000000001';
-function fixture({ saved = true, failReply = false, staleLease = false, proofMode = null, review = {internal:0,reply:0} } = {}) {
+function fixture({ saved = true, failReply = false, staleLease = false, proofMode = null, review = {internal:0,reply:0}, recovery = false } = {}) {
   let handler;
   const sent = [], completed = [], lookups = [], claimIds = [];
-  const contact = { id, name:'Saved name', message:'Private text from saved inquiry', email:'fixture@example.invalid' };
+  const contact = { id, name:'Saved name', message:'Private text from saved inquiry', email:'fixture@example.invalid',
+    ...(recovery ? {
+      message:'קליניקה: Test clinic\n\n[שחזור גישה למרפאה · CF-DATA-RESET]\nSynthetic recovery problem',
+      source: 'clinic-recovery-request/landing:/contact',
+    } : {}),
+  };
   const db = {
     rpc: async (fn, args) => {
       if (fn === 'contact_email_review_counts') return {data:review};
@@ -140,4 +145,17 @@ test('scheduled runs fail visibly on expired mail and dry-run reports only aggre
     assert.deepEqual(f.sent,[]); assert.deepEqual(f.lookups,[]);
     assert.deepEqual(f.claimIds,dryRun?[]:[null]);
   }
+});
+
+
+test('stored recovery request is urgent only in the internal notification', async () => {
+  const f = fixture({ recovery: true });
+  assert.equal((await f.handler(f.request('test-secret'))).status,200);
+  assert.equal(f.sent[0].subject, '[דחוף] שחזור גישה למרפאה (CF-DATA-RESET)');
+  assert.match(f.sent[0].html,/פנייה דחופה לשחזור גישה למרפאה/);
+  assert.doesNotMatch(f.sent[1].subject,/דחוף/);
+  assert.doesNotMatch(f.sent[1].html,/Synthetic recovery problem/);
+  const general = fixture();
+  assert.equal((await general.handler(general.request('test-secret'))).status,200);
+  assert.equal(general.sent[0].subject, 'פנייה חדשה מ-Saved name');
 });
