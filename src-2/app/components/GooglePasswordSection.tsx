@@ -17,6 +17,12 @@ function isGooglePasswordSetupEligible(user: User | null) {
   return providers.has('google') && !providers.has('email');
 }
 
+// Some hosted GoTrue versions add the password but omit the email identity.
+// Save a UX-only completion marker with the password update; it is never trusted
+// for authentication, MFA, entitlements, or enabling this operation.
+const PASSWORD_SETUP_MARKER = 'clinicflow_password_setup_completed';
+const wasSetupCompleted = (user: User) => user.user_metadata?.[PASSWORD_SETUP_MARKER] === true;
+
 const GENERIC_ERROR = 'לא הצלחנו לשמור את הסיסמה. אפשר לנסות שוב.';
 function setupError(error: unknown) {
   const code = (error as { code?: string } | null)?.code;
@@ -46,7 +52,7 @@ export function GooglePasswordSection({ user }: { user: User }) {
     return () => { mounted.current = false; };
   }, []);
 
-  if (!done && !isGooglePasswordSetupEligible(user) && !open) return null;
+  if (!done && (!isGooglePasswordSetupEligible(user) || wasSetupCompleted(user)) && !open) return null;
 
   function clearForm() {
     setPassword('');
@@ -73,7 +79,7 @@ export function GooglePasswordSection({ user }: { user: User }) {
         setError('החשבון הפעיל השתנה. יש להתחבר לחשבון המתאים ולנסות שוב.');
         return;
       }
-      if (!isGooglePasswordSetupEligible(data.user)) {
+      if (!isGooglePasswordSetupEligible(data.user) || wasSetupCompleted(data.user)) {
         setError('לא ניתן להגדיר סיסמה חדשה לחשבון הזה מכאן. אם כבר קיימת סיסמה, אפשר לאפס אותה במסך הכניסה.');
         return;
       }
@@ -111,6 +117,7 @@ export function GooglePasswordSection({ user }: { user: User }) {
     void run(async () => {
       const { data, error: updateError } = await supabase.auth.updateUser({
         password,
+        data: { [PASSWORD_SETUP_MARKER]: true },
         ...(needsCode ? { nonce } : {}),
       });
       if (updateError?.code === 'reauthentication_needed') {
