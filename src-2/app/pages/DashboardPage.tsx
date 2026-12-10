@@ -9,6 +9,7 @@ import { ActiveDevicesSection } from '@/app/components/ActiveDevicesSection';
 import { DesktopSupportLink } from '@/app/components/DesktopSupportLink';
 import { DeleteAccountSection } from '@/app/components/DeleteAccountSection';
 import { DataExportSection } from '@/app/components/DataExportSection';
+import { GooglePasswordSection } from '@/app/components/GooglePasswordSection';
 import { TwoFactorSection } from '@/app/components/TwoFactorSection';
 import { capturePostHogEvent } from '@/lib/posthog';
 // MFA is now enforced by the route-level RequireAuth guard (requireMfa).
@@ -479,6 +480,8 @@ export function DashboardPage() {
               </motion.div>
             </div>
           </div>
+
+          <GooglePasswordSection key={user.id} user={user} />
 
           {/* Two-factor authentication */}
           <div className="mt-6">
