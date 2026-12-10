@@ -85,7 +85,7 @@ test('confirmed Google account creates a password on the same account, without a
   assert.equal(calls.length, 0);
   await screen.fill();
   await screen.click('שמירת סיסמה');
-  assert.deepEqual(calls, [{ password: knownPassword }]);
+  assert.deepEqual(calls, [{ password: knownPassword, data: { clinicflow_password_setup_completed: true } }]);
   assert.match(screen.host.querySelector('[role="status"]').textContent, /הסיסמה נשמרה/);
   assert.equal(screen.host.querySelector('input'), null);
 });
@@ -118,12 +118,17 @@ test('legacy Google session can complete Supabase-requested nonce verification',
   await screen.click('שליחת קוד למייל');
   await screen.input(screen.host.querySelector('input[autocomplete="one-time-code"]'), '135790');
   await screen.click('שמירת סיסמה');
-  assert.deepEqual(calls, [{ password: knownPassword }, 'send', { password: knownPassword, nonce: '135790' }]);
+  assert.deepEqual(calls, [{ password: knownPassword, data: { clinicflow_password_setup_completed: true } }, 'send', { password: knownPassword, data: { clinicflow_password_setup_completed: true }, nonce: '135790' }]);
   assert.match(screen.host.querySelector('[role="status"]').textContent, /הסיסמה נשמרה/);
 });
 
 test('linked Google and email account hides first-password creation', async t => {
   const screen = await setup(t, {}, linked);
+  assert.equal(screen.host.textContent, '');
+});
+
+test('persisted completion hides the action after reload when Auth adds no email identity', async t => {
+  const screen = await setup(t, {}, { ...google, user_metadata: { clinicflow_password_setup_completed: true } });
   assert.equal(screen.host.textContent, '');
 });
 
