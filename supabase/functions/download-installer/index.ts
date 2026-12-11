@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { recordAuditEvent } from '../_shared/audit.ts';
+import { emailStepUpAllowed } from '../_shared/require-email-step-up.ts';
 
 import { githubInstaller } from '../_shared/github-installer.ts';
 import { BUCKET, INSTALLER_PATHS } from '../_shared/installers.ts';
@@ -58,6 +59,8 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
+
+  if (!(await emailStepUpAllowed(userClient))) return new Response(JSON.stringify({ error: 'Email verification required' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
   try {
     // BE-019: validate `os` explicitly. A malformed/empty body must be a 400,
