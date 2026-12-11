@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { emailStepUp } from '@/lib/email-step-up';
 
 export function EmailStepUpGate({ children }: { children: React.ReactNode }) {
+  if (import.meta.env.VITE_EMAIL_STEP_UP_ENABLED !== 'true') return <>{children}</>;
+  return <EmailStepUpChallenge>{children}</EmailStepUpChallenge>;
+}
+
+function EmailStepUpChallenge({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<'loading' | 'needed' | 'verified' | 'error'>('loading');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
