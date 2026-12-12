@@ -152,6 +152,7 @@ export const routes: RouteRecord[] = [
         lazy: () => import("@/app/pages/PartnersPage").then((m) => ({ Component: m.PartnersPage })),
       },
       { path: "demo", element: <RedirectToDemo /> },
+      { path: "overview", lazy: () => import("@/app/pages/ClinicFlowOverviewPage").then((m) => ({ Component: m.ClinicFlowOverviewPage })) },
       {
         path: "terms",
         lazy: () => import("@/app/pages/TermsPage").then((m) => ({ Component: m.TermsPage })),
