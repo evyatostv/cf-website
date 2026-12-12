@@ -31,6 +31,7 @@
 // re-activate their own key.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { sendTemplate } from "../_shared/send-template.ts";
+import { emailStepUpAllowed } from "../_shared/require-email-step-up.ts";
 
 const ALLOWED_ORIGINS = [
   "http://localhost:5173",
@@ -118,6 +119,8 @@ Deno.serve(async (req) => {
   if (authError || !user || !user.email) {
     return json({ error: "Unauthorized" }, 401, corsHeaders);
   }
+
+  if (!(await emailStepUpAllowed(supabase))) return json({ error: "Email verification required" }, 403, corsHeaders);
 
   // Request body: the key the desktop app is activating + a human device name.
   // (A future version also receives a device fingerprint — see header note.)

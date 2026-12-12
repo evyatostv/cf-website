@@ -31,6 +31,12 @@ verify_jwt = true
 [functions.send-welcome]
 verify_jwt = true
 
+[functions.email-step-up]
+verify_jwt = true
+
+[functions.send-security-events]
+verify_jwt = false
+
 [functions.activate-license]
 verify_jwt = true
 

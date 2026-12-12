@@ -2,6 +2,7 @@ import { growReadbackConfig, linkDigest } from '../_shared/grow-readback.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { inactivePaymentProvider } from '../_shared/payment-provider.ts';
 import { recordAuditEvent } from '../_shared/audit.ts';
+import { emailStepUpAllowed } from '../_shared/require-email-step-up.ts';
 
 import { githubInstaller } from '../_shared/github-installer.ts';
 import { BUCKET, INSTALLER_PATHS } from '../_shared/installers.ts';
@@ -63,6 +64,7 @@ Deno.serve(async (req) => {
   try {
     const { data: { user }, error: authError } = await userDb.auth.getUser();
     if (authError || !user) return json({ error: 'Unauthorized' }, 401);
+    if (!(await emailStepUpAllowed(userDb))) return json({ error: 'Email verification required' }, 403);
 
     const input = await req.json().catch(() => null);
     if (input?.plan !== PACKAGE.id) return json({ error: 'Invalid package' }, 400);
