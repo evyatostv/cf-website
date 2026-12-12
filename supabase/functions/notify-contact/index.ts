@@ -70,6 +70,9 @@ async function deliver(contact: Contact, channel: string) {
     throw new Error('invalid_contact');
   }
 
+  const recoveryRequest = contact.source?.split('/')[0] === 'clinic-recovery-request' &&
+    messageStr.split('\n').includes('[שחזור גישה למרפאה · CF-DATA-RESET]');
+
   const emailValid = isValidEmail(email);
   const emailStr = emailValid ? String(email).trim() : "";
 
@@ -84,7 +87,7 @@ async function deliver(contact: Contact, channel: string) {
       <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2eaf1;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(16,55,92,.08);">
         <div style="background:linear-gradient(135deg,#0d47a1,#007f99);padding:24px 28px;text-align:right;">
           <img src="https://www.clinic-flow.co.il/logo/cf-lockup-horizontal.png" width="170" alt="ClinicFlow" style="display:block;max-width:170px;height:auto;filter:brightness(0) invert(1);" />
-          <h1 style="margin:20px 0 0;color:#ffffff;font-size:24px;line-height:1.35;">פנייה חדשה מאתר ClinicFlow</h1>
+          <h1 style="margin:20px 0 0;color:#ffffff;font-size:24px;line-height:1.35;">${recoveryRequest ? 'פנייה דחופה לשחזור גישה למרפאה' : 'פנייה חדשה מאתר ClinicFlow'}</h1>
           <p style="margin:6px 0 0;color:#dff8fc;font-size:14px;">נכנסה פנייה חדשה — כדאי לחזור אליה בהקדם</p>
         </div>
         <div style="padding:26px 28px;">
@@ -120,7 +123,7 @@ async function deliver(contact: Contact, channel: string) {
   const key = `contact-${channel}:${contact.id}`;
   if (channel === 'internal') {
     const sent = await sendEmail({ from: NOTIFY_FROM, to: NOTIFY_EMAIL, replyTo: emailValid ? emailStr : undefined,
-      subject: `פנייה חדשה מ-${nameStr}`, html: emailHtml, idempotencyKey: key });
+      subject: recoveryRequest ? '[דחוף] שחזור גישה למרפאה (CF-DATA-RESET)' : `פנייה חדשה מ-${nameStr}`, html: emailHtml, idempotencyKey: key });
     if (!sent.id) throw new Error('missing_email_receipt');
   } else if (channel === 'reply') {
     if (!emailValid) throw new Error('invalid_recipient');
