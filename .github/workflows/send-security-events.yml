@@ -1,0 +1,17 @@
+name: Send ClinicFlow security notifications
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deliver pending security events
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET"
+          curl --fail-with-body --silent --show-error --request POST \
+            --header "x-cron-secret: $CRON_SECRET" \
+            https://dmuwxydmuylcbhcoagri.supabase.co/functions/v1/send-security-events
