@@ -7,11 +7,11 @@ directly over SMTP. So they must be plain HTML with GoTrue's `{{ .Variable }}`
 placeholders, inline CSS only, no JS, no external stylesheet.
 
 Source of truth for copy + design: [`../DESIGN-SOURCE.html`](../DESIGN-SOURCE.html)
-(mirrored at the repo-root `email-previews.html`). Templates #1–5 there are authoritative.
+(mirrored at the repo-root `email-previews.html`). Those previews are for reference. The deployed password-reset copy and layout are tracked directly in `reset-password.html`; do not replace them with preview #3.
 
 All files are Hebrew, `dir="rtl" lang="he"`, 600px max width, table/section based,
-Heebo web-font with **Arial fallback**, and use the hosted PNG logo
-`https://clinic-flow.co.il/logo/cf-lockup-horizontal.png` (with `alt`) — never inline SVG.
+Heebo web-font with **Arial fallback**, and generally use the hosted PNG logo
+`https://clinic-flow.co.il/logo/cf-lockup-horizontal.png` (with `alt`) — never inline SVG. The deployed reset template is intentionally image-free and uses a 560px email table.
 
 ---
 
@@ -24,7 +24,7 @@ Map the files as follows:
 |------|----------------------------------------|-------------------|-------|
 | `confirm-email.html`  | **Confirm signup**          | `{{ .ConfirmationURL }}` | Sent on sign-up to verify the address. |
 | `magic-link.html`     | **Magic Link**              | `{{ .Token }}` + `{{ .ConfirmationURL }}` | Shows the 6-digit OTP **and** a one-click login button. |
-| `reset-password.html` | **Reset Password** (a.k.a. "Reset Password for User" / recovery) | `{{ .ConfirmationURL }}` | Copy is intentionally generic — it does **not** confirm whether an account exists. |
+| `reset-password.html` | **Reset Password** (a.k.a. "Reset Password for User" / recovery) | `{{ .ConfirmationURL }}` | Uses one action link and no tracking content. |
 | `change-email.html`   | **Change Email Address**    | `{{ .ConfirmationURL }}` + `{{ .NewEmail }}` | `{{ .NewEmail }}` renders the address the user is switching to. |
 | `welcome.html`        | **(none — not a GoTrue slot)** | *no auth variable* | See §5. GoTrue has no "welcome" template; this is **app-triggered** after email confirmation. |
 
@@ -47,17 +47,19 @@ For each of the four GoTrue templates:
    into the template body (switch the editor to the raw/"Source" HTML view first).
 5. Save. Repeat for all four. Do **not** paste `welcome.html` here.
 
-Hebrew subjects (verbatim from DESIGN-SOURCE):
+Hebrew subjects (the reset row follows the live template):
 
 | Slot | Subject (he) |
 |------|--------------|
 | Confirm signup | `אימות כתובת האימייל שלך ב-ClinicFlow` |
 | Magic Link | `קוד הכניסה שלך ל-ClinicFlow` |
-| Reset Password | `איפוס הסיסמה שלך ב-ClinicFlow` |
+| Reset Password | `ClinicFlow | איפוס סיסמה` |
 | Change Email Address | `אישור שינוי כתובת האימייל` |
 | *(welcome — app-sent)* | `ברוכים הבאים ל-ClinicFlow` |
 
 ---
+
+> Updating GitHub does not change the hosted template. The live reset template was verified through the real reset-request page, Gmail receipt, password change, sign-out and a fresh login. When validating future changes, check the actual Gmail message for warnings; the Inbox label alone does not establish that a warning is absent.
 
 ## 3. Install — Option B: `config.toml` with `content_path`
 
@@ -76,7 +78,7 @@ subject = "קוד הכניסה שלך ל-ClinicFlow"
 content_path = "../emails/supabase/magic-link.html"
 
 [auth.email.template.recovery]
-subject = "איפוס הסיסמה שלך ב-ClinicFlow"
+subject = "ClinicFlow | איפוס סיסמה"
 content_path = "../emails/supabase/reset-password.html"
 
 [auth.email.template.email_change]
@@ -158,6 +160,6 @@ Send subject: `ברוכים הבאים ל-ClinicFlow`.
 |------|----------------------|:--:|:--:|:--:|:--:|:--:|
 | `confirm-email.html`  | `{{ .ConfirmationURL }}` (button + link fallback) | ✔ | ✔ | ✔ | ✔ | PASS |
 | `magic-link.html`     | `{{ .Token }}` + `{{ .ConfirmationURL }}` | ✔ | ✔ | ✔ | ✔ | PASS |
-| `reset-password.html` | `{{ .ConfirmationURL }}` (button + link fallback); generic non-enumerating copy | ✔ | ✔ | ✔ | ✔ | PASS |
+| `reset-password.html` | `{{ .ConfirmationURL }}` (one button) | ✔ | ✔ | Not used | Not used | PASS |
 | `change-email.html`   | `{{ .ConfirmationURL }}` + `{{ .NewEmail }}` | ✔ | ✔ | ✔ | ✔ | PASS |
 | `welcome.html`        | *none (app-triggered)* | ✔ | ✔ | ✔ | ✔ | PASS |
