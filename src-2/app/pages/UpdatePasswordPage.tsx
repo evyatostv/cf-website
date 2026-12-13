@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { supabase } from '@/lib/supabase';
+import { passwordRecovery, supabase } from '@/lib/supabase';
 import { mapAuthError } from '@/lib/auth-errors';
 import { PasswordInput } from '@/app/components/ui/password-input';
 import { PasswordStrength } from '@/app/components/ui/password-strength';
@@ -19,22 +19,13 @@ export function UpdatePasswordPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const [ready, setReady] = useState(false);
+  const recoveryUserId = useSyncExternalStore(passwordRecovery.subscribe, passwordRecovery.getUserId, () => null);
+  const ready = !!recoveryUserId;
   const navigate = useNavigate();
-
-  useEffect(() => {
-    // The recovery session may already be parsed from the URL, or arrive via the event.
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') setReady(true);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || !recoveryUserId) return;
     setError('');
     setSubmitted(true);
 
@@ -49,10 +40,30 @@ export function UpdatePasswordPage() {
 
     setLoading(true);
     try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || data.session?.user.id !== recoveryUserId || passwordRecovery.getUserId() !== recoveryUserId) {
+        passwordRecovery.clear();
+        return;
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
+      passwordRecovery.clear();
       setDone(true);
     } catch (err: any) {
+      setError(mapAuthError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReturnToLogin = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+      if (signOutError) throw signOutError;
+      navigate('/login', { replace: true });
+    } catch (err) {
       setError(mapAuthError(err));
     } finally {
       setLoading(false);
@@ -78,11 +89,13 @@ export function UpdatePasswordPage() {
               <h2 className="text-2xl font-bold text-[#1a2332] mb-2">הסיסמה עודכנה</h2>
               <p className="text-[#6b7c93] mb-6">הסיסמה החדשה נשמרה בהצלחה. אפשר להיכנס עם הסיסמה החדשה.</p>
               <button
-                onClick={() => navigate('/login')}
+                onClick={handleReturnToLogin}
+                disabled={loading}
                 className="inline-block bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white px-8 py-3 rounded-lg hover:shadow-lg transition font-medium min-h-[48px]"
               >
-                כניסה לחשבון
+                {loading ? 'מכין התחברות מחדש...' : 'כניסה עם הסיסמה החדשה'}
               </button>
+              {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
             </div>
           ) : (
             <>
@@ -94,7 +107,7 @@ export function UpdatePasswordPage() {
               {!ready && !error && (
                 <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
                   <p className="text-[#8a5a00] text-sm">
-                    כדי לאפס סיסמה יש לפתוח את הקישור מהמייל שקיבלתם. אם הגעתם לכאן ישירות, בקשו קישור חדש מדף{' '}
+                    יש לפתוח כאן קישור איפוס תקין מהמייל. אם הקישור פג תוקף, כבר נוצל או שהגעתם לכאן ישירות, בקשו קישור חדש מעמוד{' '}
                     <Link to="/reset-password" className="font-semibold hover:underline">איפוס הסיסמה</Link>.
                   </p>
                 </div>
@@ -106,7 +119,7 @@ export function UpdatePasswordPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              {ready && <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="new-password" className="block text-sm font-medium text-[#1a2332] mb-2">
                     סיסמה חדשה
@@ -152,7 +165,7 @@ export function UpdatePasswordPage() {
                 >
                   {loading ? 'שומר/ת...' : 'שמירת הסיסמה החדשה'}
                 </button>
-              </form>
+              </form>}
 
               <div className="mt-6 text-center">
                 <Link to="/login" className="text-[#6b7c93] hover:text-[#0d47a1] text-sm transition">
