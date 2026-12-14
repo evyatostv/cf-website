@@ -14,6 +14,7 @@ Deno.test('entitlement covers session, manifest, artifact, expiry, revocation an
   let paid = true;
   let enabled = true;
   let lookups = 0;
+  let expectedChannel = 'stable';
   const product = 'baa66a06-ff90-47c3-a1d3-97f5aa8b1575';
   function entry(last: number, version: string, status = 'PUBLISHED') {
     return { id: 'e958c955-508f-4634-ac3c-897d83c11f0' + last, attributes: { version, status, channel: 'stable' },
@@ -31,7 +32,7 @@ Deno.test('entitlement covers session, manifest, artifact, expiry, revocation an
     assert(url.host === 'api.keygen.sh', 'fixed release provider');
     assert(new Headers(init?.headers).get('authorization') === 'Bearer keygen-secret', 'server-only upstream credential');
     if (url.pathname.endsWith('/releases')) {
-      assert(url.searchParams.get('channel') === 'stable' && url.searchParams.get('status') === 'PUBLISHED', 'published filter');
+      assert(url.searchParams.get('channel') === expectedChannel && url.searchParams.get('status') === 'PUBLISHED', 'published filter');
       return Response.json({ data: releases });
     }
     if (url.pathname.endsWith('/' + baseline.id)) return Response.json({ data: baseline });
@@ -42,9 +43,9 @@ Deno.test('entitlement covers session, manifest, artifact, expiry, revocation an
   };
   const handle = createUpdateFeed({ env: n => env[n], request, now: () => current });
   const sessionUrl = 'https://test.supabase.co/functions/v1/desktop-update-feed/session';
-  function start(token: string, platform = 'darwin', arch = 'arm64') {
+  function start(token: string, platform = 'darwin', arch = 'arm64', channel?: string) {
     return handle(new Request(sessionUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ platform, arch }) }));
+      body: JSON.stringify({ platform, arch, channel }) }));
   }
   assert((await start('invalid')).status === 401, 'missing device denied');
   assert((await start('b'.repeat(64))).status === 403, 'unpaid denied');
@@ -73,6 +74,28 @@ Deno.test('entitlement covers session, manifest, artifact, expiry, revocation an
     assert((await handle(new Request(feedUrl + manifest))).status === 403, 'expired session');
     assert(lookups === before, 'denials never call provider');
   }
+  assert((await start(device, 'win32', 'x64', 'alpha')).status === 400, 'unknown channel refused');
+  expectedChannel = 'beta';
+  assert((await start(device, 'win32', 'x64', 'beta')).status === 404, 'no stable fallback for beta');
+  baseline.attributes.channel = 'beta';
+  baseline.attributes.version = '0.9.29-beta.10';
+  const older = entry(6, '0.9.29-beta.9');
+  older.attributes.channel = 'beta';
+  releases = [entry(7, '1.0.0'), older, baseline];
+  for (const [platform, arch, manifest, file] of [
+    ['win32', 'x64', 'beta.yml', 'Clinic-Flow-Setup-0.9.29-beta.10.exe'],
+    ['darwin', 'arm64', 'beta-mac.yml', 'Clinic Flow-0.9.29-beta.10-arm64-mac.zip'],
+  ]) {
+    const out = await (await start(device, platform, arch, 'beta')).json();
+    assert(out.channel === 'beta' && out.version === baseline.attributes.version, 'highest exact beta');
+    for (const name of [manifest, file, file + '.blockmap']) {
+      assert((await handle(new Request(out.feedUrl + name))).status === 307, 'beta download');
+    }
+    for (const name of [manifest.replace('beta', 'stable'), file.replace('-beta.10', ''), file.replace('.10', '.9')]) {
+      assert((await handle(new Request(out.feedUrl + name))).status === 404, 'session pins channel and version');
+    }
+  }
+  expectedChannel = 'stable';
   releases = [entry(5, '0.9.30', 'DRAFT')];
   assert((await start(device)).status === 404, 'draft-only catalog issues no feed');
   enabled = false;
