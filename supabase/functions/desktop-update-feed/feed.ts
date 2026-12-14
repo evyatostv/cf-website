@@ -6,7 +6,8 @@ const decoder = new TextDecoder();
 const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
 
 type Platform = 'darwin' | 'win32';
-type Session = { token: string; platform: Platform; release: string; expires: number };
+type Channel = 'stable' | 'beta';
+type Session = { channel?: Channel; token: string; platform: Platform; release: string; expires: number };
 type Release = {
   id: string;
   attributes: { status: string; channel: string; version: string };
@@ -14,15 +15,18 @@ type Release = {
 };
 const releaseId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
-function published(release: Release | null | undefined) {
+function published(release: Release | null | undefined, channel: Channel) {
   const a = release?.attributes;
   return !!release && releaseId.test(release.id) && release.relationships?.product?.data?.id === keygenProduct &&
-    a?.status === 'PUBLISHED' && a.channel === 'stable' && /^(?:0|[1-9]\d{0,14})(?:\.(?:0|[1-9]\d{0,14})){2}$/.test(a.version);
+    a?.status === 'PUBLISHED' && a.channel === channel &&
+    (channel === 'beta'
+      ? /^(?:0|[1-9]\d{0,14})(?:\.(?:0|[1-9]\d{0,14})){2}-beta\.[1-9]\d{0,14}$/.test(a.version)
+      : /^(?:0|[1-9]\d{0,14})(?:\.(?:0|[1-9]\d{0,14})){2}$/.test(a.version));
 }
 
 function newer(version: string, previous: string) {
-  const parts = previous.split('.').map(Number);
-  for (const [i, part] of version.split('.').entries()) {
+  const parts = previous.split(/-beta\.|\./).map(Number);
+  for (const [i, part] of version.split(/-beta\.|\./).entries()) {
     const difference = Number(part) - parts[i];
     if (difference !== 0) return difference > 0;
   }
@@ -47,11 +51,13 @@ function encodeUrl(value: Uint8Array) {
   return btoa(String.fromCharCode(...value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function allowedFile(platform: Platform, name: string) {
+function allowedFile(platform: Platform, name: string, channel: Channel, version: string) {
+  const file = name.replace(/\.blockmap$/, '');
   if (platform === 'darwin') {
-    return name === 'stable-mac.yml' || /^Clinic[ .-]Flow-\d+\.\d+\.\d+-arm64-mac\.zip(?:\.blockmap)?$/.test(name);
+    return name === channel + '-mac.yml' ||
+      ['Clinic Flow', 'Clinic.Flow', 'Clinic-Flow'].some(prefix => file === prefix + '-' + version + '-arm64-mac.zip');
   }
-  return name === 'stable.yml' || /^Clinic-Flow-Setup-\d+\.\d+\.\d+\.exe(?:\.blockmap)?$/.test(name);
+  return name === channel + '.yml' || file === 'Clinic-Flow-Setup-' + version + '.exe';
 }
 
 function downloadLocation(raw: string | null) {
@@ -83,10 +89,10 @@ export function createUpdateFeed({ env, request, now }: Dependency) {
     };
   }
 
-  async function latestRelease() {
+  async function latestRelease(channel: Channel) {
     const api = releaseApi();
     const url = new URL(api.base);
-    url.search = new URLSearchParams({ product: keygenProduct, channel: 'stable', status: 'PUBLISHED', limit: '100' }).toString();
+    url.search = new URLSearchParams({ product: keygenProduct, channel, status: 'PUBLISHED', limit: '100' }).toString();
     let page: URL | null = url;
     let latest: Release | null = null;
     while (page) {
@@ -94,7 +100,7 @@ export function createUpdateFeed({ env, request, now }: Dependency) {
       if (!response.ok) throw new Error('RELEASE_LOOKUP');
       const { data, links }: { data: Release[]; links?: { next?: string } } = await response.json();
       for (const release of data) {
-        if (published(release) && (!latest || newer(release.attributes.version, latest.attributes.version))) latest = release;
+        if (published(release, channel) && (!latest || newer(release.attributes.version, latest.attributes.version))) latest = release;
       }
       page = links?.next ? new URL(links.next, url) : null;
       if (page && (page.origin !== url.origin || page.pathname !== url.pathname || page.username || page.password)) {
@@ -145,12 +151,14 @@ export function createUpdateFeed({ env, request, now }: Dependency) {
           return reply(400, { error: 'unsupported_platform' });
         }
         if (!await active(auth[1])) return reply(403, { error: 'paid_device_required' });
-        const release = await latestRelease();
+        const channel = data.channel === undefined ? 'stable' : data.channel;
+        if (channel !== 'stable' && channel !== 'beta') return reply(400, { error: 'unsupported_channel' });
+        const release = await latestRelease(channel);
         if (!release) return reply(404, { error: 'no_published_release' });
         const expires = now() + ttlMs;
-        const id = await seal({ token: auth[1], platform: data.platform, release: release.id, expires });
+        const id = await seal({ channel, token: auth[1], platform: data.platform, release: release.id, expires });
         const base = new URL(env('SUPABASE_URL')!).origin;
-        return reply(200, { version: release.attributes.version, feedUrl: base + '/functions/v1/desktop-update-feed/channel/' + id + '/', expiresAt: new Date(expires).toISOString() });
+        return reply(200, { channel, version: release.attributes.version, feedUrl: base + '/functions/v1/desktop-update-feed/channel/' + id + '/', expiresAt: new Date(expires).toISOString() });
       }
       if (!['GET', 'HEAD'].includes(req.method)) return reply(405, { error: 'method_not_allowed' });
       const parts = path.split('/');
@@ -159,7 +167,8 @@ export function createUpdateFeed({ env, request, now }: Dependency) {
       if (!session) return reply(403, { error: 'session_invalid' });
       let name: string;
       try { name = decodeURIComponent(parts[2]); } catch { return reply(400, { error: 'invalid_name' }); }
-      if (!allowedFile(session.platform, name)) return reply(404, { error: 'not_found' });
+      const channel = session.channel ?? 'stable';
+      if (!/^[a-zA-Z0-9 ._-]{1,160}$/.test(name)) return reply(404, { error: 'not_found' });
       if (!await active(session.token)) return reply(403, { error: 'paid_device_required' });
 
       // A product token can fetch uploaded artifacts from drafts and yanked releases.
@@ -170,7 +179,8 @@ export function createUpdateFeed({ env, request, now }: Dependency) {
       if (state.status === 404) return reply(404, { error: 'release_unavailable' });
       if (!state.ok) throw new Error('RELEASE_LOOKUP');
       const release = (await state.json()).data as Release;
-      if (!published(release) || release.id !== session.release) return reply(404, { error: 'release_unavailable' });
+      if (!published(release, channel) || release.id !== session.release ||
+          !allowedFile(session.platform, name, channel, release.attributes.version)) return reply(404, { error: 'release_unavailable' });
       const artifact = resource + '/artifacts/' + encodeURIComponent(name);
       const result = await request(artifact, { headers: api.headers, redirect: 'manual', signal: AbortSignal.timeout(10000) });
       if (result.status === 401 || result.status === 403) {
