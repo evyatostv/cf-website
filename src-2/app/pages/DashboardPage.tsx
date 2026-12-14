@@ -64,10 +64,18 @@ export function DashboardPage() {
   const [lookupFailed, setLookupFailed] = useState(false);
   const [lookupAttempt, setLookupAttempt] = useState(0);
   const [downloading, setDownloading] = useState(false);
+  const [downloadStarted, setDownloadStarted] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const [osType, setOsType] = useState<'mac' | 'win' | 'unknown'>('unknown');
   const [showWindowsGuideModal, setShowWindowsGuideModal] = useState(false);
+
+  useEffect(() => {
+    if (!showWindowsGuideModal) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [showWindowsGuideModal]);
 
   useEffect(() => {
     const userAgent = window.navigator.userAgent || '';
@@ -88,6 +96,7 @@ export function DashboardPage() {
       return;
     }
     setDownloadError(null);
+    setDownloadStarted(false);
     setDownloading(true);
 
     try {
@@ -115,6 +124,7 @@ export function DashboardPage() {
       // Function; installer objects remain private in Supabase Storage.
       capturePostHogEvent('installer_download_started', { operating_system: finalOs });
       window.location.href = payload.downloadUrl;
+      setDownloadStarted(true);
       
       // Show SmartScreen guide modal only after downloading an .exe installer
       const isExeDownload = finalOs === 'win';
@@ -293,17 +303,19 @@ export function DashboardPage() {
                         <div className="flex flex-col gap-3">
                           <button
                             onClick={() => handleDownload('mac')}
+                            disabled={downloading}
                             className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium"
                           >
-                            <Download className="w-5 h-5" />
-                            הורדה ל-Mac (Apple Silicon)
+                            {downloading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכינים הורדה…' : 'הורדה ל-Mac (Apple Silicon)'}
                           </button>
                           <button
                             onClick={() => handleDownload('win')}
+                            disabled={downloading}
                             className="flex items-center justify-center gap-2 bg-[#f5f7f9] text-[#1a2332] px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium border border-[#e1e6ec]"
                           >
-                            <Download className="w-5 h-5" />
-                            הורדה ל-Windows
+                            {downloading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכינים הורדה…' : 'הורדה ל-Windows'}
                           </button>
                           <button
                             type="button"
@@ -317,10 +329,11 @@ export function DashboardPage() {
                         <div className="flex flex-col gap-2">
                           <button
                             onClick={() => handleDownload()}
+                            disabled={downloading}
                             className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium"
                           >
-                            <Download className="w-5 h-5" />
-                            {osType === 'mac' ? 'הורדה ל-Mac' : 'הורדה ל-Windows'}
+                            {downloading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכינים הורדה…' : osType === 'mac' ? 'הורדה ל-Mac' : 'הורדה ל-Windows'}
                           </button>
                           {osType === 'mac' && <p className="text-xs text-center text-gray-500">גרסת Mac נתמכת למעבדי Apple Silicon בלבד.</p>}
                           {osType === 'win' && (
@@ -341,6 +354,7 @@ export function DashboardPage() {
                           </button>
                         </div>
                       )}
+                      {downloadStarted && <p role="status" className="text-xs text-center text-[#0d47a1] mt-3">ההורדה התחילה. אפשר לעקוב אחריה בחלון ההורדות של הדפדפן.</p>}
                       </div>
                     </div>
                   )}
