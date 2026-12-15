@@ -25,7 +25,7 @@ const features: { icon: React.ElementType; title: string; description: string }[
   {
     icon: Calendar,
     title: "יומן תורים",
-    description: "תצוגה יומית, שבועית וחודשית. גרור/י תור לשעה חדשה — הוא זזה. תזכורות אוטומטיות לפני כל פגישה. פחות ביטולים ב-50%.",
+    description: "צפייה בתורים לפי יום, שבוע או חודש, שינוי מועד בגרירה ושיוך תורים לתיקי מטופלים.",
   },
   {
     icon: FileText,
@@ -143,6 +143,15 @@ export function FeaturesPage() {
           ))}
         </div>
 
+        <section dir="rtl" className="mt-10 rounded-2xl border border-[#bfd0e7] bg-white p-6 sm:p-8 text-right leading-8 text-[#334155]">
+          <h2 className="mb-3 text-xl font-bold text-[#083845]">איך קובעים תור מיומן Google?</h2>
+          <p>בגרסה 0.9.29, לאחר חיבור החשבון בהגדרות, בוחרים ביומן ClinicFlow בטלפון ויוצרים אירוע חד־פעמי ב־90 הימים הקרובים עם שעת התחלה וסיום וללא מוזמנים. כותבים בכותרת רק אחת מהאפשרויות הבאות, ללא פרטים מזהים.</p>
+          <ul className="my-3 list-disc ps-6">
+            <li><strong>מטופל חדש</strong> — חדש, חדשה, מטופל חדש, מטופלת חדשה, תור חדש או NEW.</li>
+            <li><strong>מטופל קיים</strong> — קיים, קיימת, מטופל קיים, מטופלת קיימת, חוזר, ביקורת או CF.</li>
+          </ul>
+          <p>ביומן התוכנה לוחצים על רענון ופותחים את התור. בוחרים מטופל ושומרים, או לוחצים על + לצד שדה השם כדי ליצור תיק ולשייך אותו לתור. שם המטופל נשאר בתוכנה. אם השעה תפוסה, בוחרים שעה פנויה ביומן Google ומרעננים שוב.</p>
+        </section>
         <div className="mt-10 rounded-2xl border border-[#bfd0e7] bg-[#f3f7fc] p-6 sm:p-8 text-center">
           <h2 className="text-xl sm:text-2xl font-bold text-[#1a2332] mb-2">רוצים מסמך שמתאים בדיוק למרפאה?</h2>
           <p className="text-[#52657d] mb-5">העתיקו prompt לכלי AI שיברר את הצרכים שלכם ויכין תבנית לייבוא.</p>
