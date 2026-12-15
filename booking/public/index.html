@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בקשת תור</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./form.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <p id="clinic"></p>
+    <h1>בקשת תור</h1>
+    <p>מלאו את הפרטים ובחרו מועד מועדף. צוות המרפאה יחזור אליכם לתיאום.</p>
+  </header>
+  <form id="booking" hidden>
+    <div class="grid">
+      <label>שם מלא<input name="name" autocomplete="name" maxlength="100" required></label>
+      <label>טלפון<input name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="30" required></label>
+      <label>דוא״ל<input name="email" type="email" autocomplete="email" dir="ltr" maxlength="254" required></label>
+      <label>גיל (רשות)<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+      <label>רופא או רופאה<select name="doctor" required></select></label>
+      <label>סוג התור<select name="kind"><option value="visit">ביקור</option><option value="checkup">בדיקה</option></select></label>
+      <label>תאריך מועדף<input name="date" type="date" required aria-describedby="time-note"></label>
+      <label>שעה מועדפת<input name="time" type="time" step="60" required aria-describedby="time-note"></label>
+    </div>
+    <p id="time-note">לפי שעון ישראל. משך התור המבוקש הוא 30 דקות.</p>
+    <input name="website" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="consent"><input name="consent" type="checkbox" required>אני מסכים/ה להעביר את הפרטים למרפאה לצורך תיאום התור.</label>
+    <button type="submit">שליחת בקשה</button>
+  </form>
+  <p id="status" role="status" aria-live="polite" tabindex="-1">הטופס נטען…</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #142c32;
+  background: #f3f8f8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 52rem;
+  padding: clamp(1rem, 5vw, 3rem);
+  margin: auto;
+}
+.brand {
+  color: #006878;
+  font-weight: 800;
+  margin: 0;
+}
+h1 {
+  margin: 0.25rem 0 1.75rem;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+article,
+form {
+  background: white;
+  padding: 1.25rem;
+  border: 1px solid #cbdcdd;
+  border-radius: 0.8rem;
+  margin-block: 1rem;
+}
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+[hidden] {
+  display: none;
+}
+input,
+button {
+  font: inherit;
+}
+input[type="password"] {
+  padding: 0.6rem;
+  border: 1px solid #748c91;
+  border-radius: 0.4rem;
+}
+button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #006878;
+  border-radius: 0.5rem;
+  background: #006878;
+  color: white;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.secondary,
+#logout {
+  background: white;
+  color: #005361;
+}
+:focus-visible {
+  outline: 3px solid #1976d2;
+  outline-offset: 3px;
+}
+.toolbar,
+.actions,
+.contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.actions label {
+  flex-basis: 100%;
+}
+.status {
+  display: inline-block;
+  font-size: 0.8rem;
+  background: #dbeff0;
+  color: #004e59;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.4rem;
+}
+.warning,
+#notice {
+  color: #87400c;
+}
+.contact {
+  overflow-wrap: anywhere;
+}
+input,
+select {
+  padding: 0.65rem;
+  border: 1px solid #748c91;
+  border-radius: 0.5rem;
+  font: inherit;
+  max-width: 100%;
+}
+#create label {
+  display: grid;
+  gap: 0.3rem;
+}
+details {
+  margin-block: 1.5rem;
+}
+summary {
+  cursor: pointer;
+  color: #005361;
+  font-weight: 700;
+}
+article {
+  border-inline-start: 4px solid #008492;
+}
+#account,
+#count {
+  color: #476367;
+}
+h1 {
+  letter-spacing: -0.03em;
+}
+.actions {
+  margin-block: 0.8rem;
+}

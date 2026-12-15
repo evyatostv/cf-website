@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>עמדת מזכירות | ClinicFlow</title>
+    <link rel="stylesheet" href="/staff/style.css" />
+    <script src="/staff/staff.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <p class="brand" lang="en">ClinicFlow</p>
+      <h1>עמדת מזכירות</h1>
+      <form id="login">
+        <label for="token">קוד גישה אישי</label>
+        <input
+          id="token"
+          type="password"
+          dir="ltr"
+          autocomplete="off"
+          required
+        />
+        <button>כניסה ליומן</button>
+      </form>
+      <section id="desk" hidden aria-label="בקשות שהתקבלו">
+        <div class="toolbar">
+          <button type="button" id="refresh">רענון</button>
+          <button type="button" id="logout">יציאה</button>
+        </div>
+        <p id="account"></p>
+        <details id="new" hidden>
+          <summary>＋ קביעת תור</summary>
+          <form id="create" autocomplete="off">
+            <label>שם מלא<input name="name" required maxlength="100" /></label>
+            <label>טלפון<input name="phone" type="tel" required /></label>
+            <label>דוא״ל<input name="email" type="email" required /></label>
+            <label>רופא/ה<select name="doctor" required></select></label>
+            <label
+              >סוג<select name="kind">
+                <option value="visit">ביקור</option>
+                <option value="checkup">בדיקה</option>
+              </select></label
+            >
+            <label
+              >מועד לפי שעון ישראל<input
+                name="when"
+                type="datetime-local"
+                required
+            /></label>
+            <button>יצירת בקשה לאישור</button>
+          </form>
+        </details>
+        <div class="toolbar">
+          <input
+            id="search"
+            type="search"
+            aria-label="חיפוש"
+            placeholder="שם או טלפון"
+          />
+          <select id="filter" aria-label="סינון">
+            <option value="">כל התורים</option>
+            <option value="pending">לאישור</option>
+            <option value="confirmed">מאושרים</option>
+            <option value="waiting">בחדר ההמתנה</option>
+            <option value="treatment">בטיפול</option>
+            <option value="done">הסתיימו</option>
+            <option value="absent">לא הגיעו</option>
+          </select>
+          <span id="count"></span>
+        </div>
+        <div id="requests"></div>
+      </section>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
