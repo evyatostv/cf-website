@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useAuth } from '@/lib/auth-context';
 import { MfaGate } from '@/app/components/MfaGate';
+import { EmailStepUpGate } from '@/app/components/EmailStepUpGate';
 
 // Central client-side guard for protected routes. Consolidates the checks that
 // were previously scattered (and inconsistent) across pages:
@@ -46,5 +47,5 @@ export function RequireAuth({
     );
   }
 
-  return requireMfa ? <MfaGate>{children}</MfaGate> : <>{children}</>;
+  return <MfaGate><EmailStepUpGate>{children}</EmailStepUpGate></MfaGate>;
 }
