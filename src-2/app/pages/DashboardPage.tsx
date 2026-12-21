@@ -1,6 +1,6 @@
 import { useSeatQuote } from '@/lib/use-seat-quote';
 import { formatSeatPrice } from '@/lib/seat-quote';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { usePageReturn } from '@/lib/use-page-return';
 import { useAuth } from '@/lib/auth-context';
@@ -16,7 +16,7 @@ import { capturePostHogEvent } from '@/lib/posthog';
 
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Download, LogOut, Clock, CheckCircle2, XCircle, AlertCircle, FileText,
+  Download, LoaderCircle, LogOut, Clock, CheckCircle2, XCircle, AlertCircle, FileText,
   BookOpen, MessageCircle, Monitor, HardDrive, Cpu, RefreshCw,
   Star, ArrowLeft, Shield, Zap, ChevronDown, ChevronUp, ArrowUpCircle,
   X, Check
@@ -63,7 +63,9 @@ export function DashboardPage() {
   const [summaryRevision, setSummaryRevision] = useState(0);
   const [lookupFailed, setLookupFailed] = useState(false);
   const [lookupAttempt, setLookupAttempt] = useState(0);
+  const downloadInFlight = useRef(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState('');
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const [osType, setOsType] = useState<'mac' | 'win' | 'unknown'>('unknown');
@@ -76,7 +78,7 @@ export function DashboardPage() {
   }, []);
 
   const handleDownload = async (targetOs?: 'mac' | 'win') => {
-    if (downloading) return;
+    if (downloadInFlight.current) return;
     if (!user || !access || access.user_id !== user.id) {
       setDownloadError('הורדת התוכנה זמינה רק לאחר אישור תשלום.');
       navigate('/payment?plan=forever');
@@ -87,7 +89,9 @@ export function DashboardPage() {
       document.getElementById('installer-options')?.scrollIntoView({ block: 'center' });
       return;
     }
+    downloadInFlight.current = true;
     setDownloadError(null);
+    setDownloadStatus('מכין את קובץ ההתקנה להורדה…');
     setDownloading(true);
 
     try {
@@ -104,6 +108,7 @@ export function DashboardPage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (response.status === 403 && ['NO_ACTIVE_LICENSE', 'PAYMENT_REQUIRED'].includes(payload.code)) {
+        setDownloadStatus('');
         setAccess(null);
         retrySeats();
         return;
@@ -114,6 +119,7 @@ export function DashboardPage() {
       // The URL is short-lived and issued only by the access-gated Edge
       // Function; installer objects remain private in Supabase Storage.
       capturePostHogEvent('installer_download_started', { operating_system: finalOs });
+      setDownloadStatus('ההורדה הועברה לדפדפן. אם הקובץ לא מופיע, בדקו את רשימת ההורדות.');
       window.location.href = payload.downloadUrl;
       
       // Show SmartScreen guide modal only after downloading an .exe installer
@@ -122,9 +128,11 @@ export function DashboardPage() {
         setShowWindowsGuideModal(true);
       }
     } catch (err: any) {
+      setDownloadStatus('');
       console.error('Download error:', err);
       setDownloadError('ההורדה נכשלה. אנא נסה שוב או פנה לתמיכה.');
     } finally {
+      downloadInFlight.current = false;
       setDownloading(false);
     }
   };
@@ -288,22 +296,27 @@ export function DashboardPage() {
                         </div>
                       )}
                       <div id="installer-options">
+                      {downloadStatus && <p role="status" className="mb-3 text-sm text-[#526275]">{downloadStatus}</p>}
                       {downloadError && <p role="alert">{downloadError}</p>}
                       {osType === 'unknown' ? (
                         <div className="flex flex-col gap-3">
                           <button
                             onClick={() => handleDownload('mac')}
+                            disabled={downloading}
+                            aria-busy={downloading}
                             className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium"
                           >
-                            <Download className="w-5 h-5" />
-                            הורדה ל-Mac (Apple Silicon)
+                            {downloading ? <LoaderCircle aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכין הורדה…' : ('הורדה ל-Mac (Apple Silicon)')}
                           </button>
                           <button
                             onClick={() => handleDownload('win')}
+                            disabled={downloading}
+                            aria-busy={downloading}
                             className="flex items-center justify-center gap-2 bg-[#f5f7f9] text-[#1a2332] px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium border border-[#e1e6ec]"
                           >
-                            <Download className="w-5 h-5" />
-                            הורדה ל-Windows
+                            {downloading ? <LoaderCircle aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכין הורדה…' : ('הורדה ל-Windows')}
                           </button>
                           <button
                             type="button"
@@ -317,10 +330,12 @@ export function DashboardPage() {
                         <div className="flex flex-col gap-2">
                           <button
                             onClick={() => handleDownload()}
+                            disabled={downloading}
+                            aria-busy={downloading}
                             className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#0d47a1] to-[#00838f] text-white px-6 py-3.5 rounded-xl hover:shadow-lg transition w-full font-medium"
                           >
-                            <Download className="w-5 h-5" />
-                            {osType === 'mac' ? 'הורדה ל-Mac' : 'הורדה ל-Windows'}
+                            {downloading ? <LoaderCircle aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" /> : <Download className="w-5 h-5" />}
+                            {downloading ? 'מכין הורדה…' : (osType === 'mac' ? 'הורדה ל-Mac' : 'הורדה ל-Windows')}
                           </button>
                           {osType === 'mac' && <p className="text-xs text-center text-gray-500">גרסת Mac נתמכת למעבדי Apple Silicon בלבד.</p>}
                           {osType === 'win' && (
@@ -520,9 +535,10 @@ export function DashboardPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 20 }}
               transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
-              className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#e1e6ec] max-h-[90dvh] overflow-y-auto z-10 text-right my-8"
+              className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#e1e6ec] overflow-hidden z-10 text-right my-8"
               dir="rtl"
             >
+              <div className="max-h-[90dvh] overflow-y-auto overscroll-contain">
               {/* Header with Title and Close 'X' Button */}
               <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[#f0f4f8]">
                 <div className="flex items-center gap-3">
@@ -608,6 +624,7 @@ export function DashboardPage() {
                 >
                   הבנתי, תודה!
                 </button>
+              </div>
               </div>
             </motion.div>
           </div>

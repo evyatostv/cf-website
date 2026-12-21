@@ -33,6 +33,17 @@ const CONTACT_COPY = {
     messageTag: "בקשת הדגמה",
     source: "doctor-demo-request",
   },
+  recovery: {
+    heading: "עזרה בשחזור גישה למרפאה",
+    accent: "אנחנו כאן לעזור",
+    intro: "אם ClinicFlow מבקשת לשחזר גישה, אל תמחקו את נתוני המרפאה. כתבו לנו מה מופיע על המסך ונעזור לכם לבדוק את אפשרויות השחזור.",
+    formHeading: "פנייה דחופה לתמיכה",
+    submitLabel: "שליחת בקשה לעזרה",
+    messagePlaceholder: "מה קרה לפני שהמסך הופיע? אפשר לציין אם זה Windows או Mac ואם יש גיבוי, בלי לצרף אותו.",
+    defaultMessage: "נדרשת עזרה בשחזור גישה למרפאה (CF-DATA-RESET).",
+    messageTag: "שחזור גישה למרפאה · CF-DATA-RESET",
+    source: "clinic-recovery-request",
+  },
   partnership: {
     heading: "בואו נכיר",
     accent: "ונדבר על שיתוף פעולה",
@@ -49,8 +60,10 @@ const CONTACT_COPY = {
 export function ContactPage() {
   const submitLead = useSubmitLead();
   const [searchParams] = useSearchParams();
-  const intent = searchParams.get("intent");
-  const copy = intent === "demo" || intent === "partnership" ? CONTACT_COPY[intent] : CONTACT_COPY.general;
+  const requestedIntent = searchParams.get("intent");
+  const intent = requestedIntent === "demo" || requestedIntent === "partnership" || requestedIntent === "recovery" ? requestedIntent : "general";
+  const copy = CONTACT_COPY[intent];
+  const isRecoveryRequest = intent === "recovery";
   const isPartnershipRequest = intent === "partnership";
   const [formData, setFormData] = useState({
     name: "",
@@ -112,10 +125,8 @@ export function ContactPage() {
         return;
       }
 
-      trackMarketingEvent('contact_submitted', 'contact_form');
-      capturePostHogEvent('contact_form_submitted', {
-        inquiry_type: intent === 'demo' || intent === 'partnership' ? intent : 'general',
-      });
+      if (!isRecoveryRequest) trackMarketingEvent('contact_submitted', 'contact_form');
+      capturePostHogEvent('contact_form_submitted', { inquiry_type: intent });
       setSuccess(true);
       setFormData({ name: "", email: "", phone: "", clinicName: "", message: "" });
     } catch {
@@ -129,7 +140,7 @@ export function ContactPage() {
   return (
     <div className="pt-32 pb-20">
       <Seo
-        title="צור קשר | ClinicFlow"
+        title={isRecoveryRequest ? "עזרה בשחזור גישה למרפאה | ClinicFlow" : "צור קשר | ClinicFlow"}
         description="שאלות על ClinicFlow, על ההתקנה או על הרישיון? צרו קשר במייל או בוואטסאפ, או בקשו הדגמה קצרה ללא התחייבות."
         canonicalPath="/contact"
         jsonLd={[
@@ -221,6 +232,16 @@ export function ContactPage() {
             <h2 className="text-2xl font-bold text-[#1a2332] mb-6">{copy.formHeading}</h2>
 
             {intent === "demo" && <DemoAvailability />}
+            {isRecoveryRequest ? (
+              <div className="mb-6 rounded-xl border border-[#c9dfee] bg-[#f0f7fc] p-4 text-sm leading-6 text-[#1a2332]">
+                <p className="font-semibold">אין צורך לשלוח גיבוי או קוד שחזור</p>
+                <p>אל תשלחו פרטי מטופלים, סיסמאות או קבצי מרפאה. קוד המסך <bdi dir="ltr">CF-DATA-RESET</bdi> כבר יתווסף לפנייה.</p>
+              </div>
+            ) : intent === "general" && (
+              <a href="/contact?intent=recovery" className="mb-5 inline-block font-medium text-[#0d47a1] underline underline-offset-4">
+                נדרש שחזור גישה למרפאה? לטופס התמיכה
+              </a>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
@@ -317,7 +338,7 @@ export function ContactPage() {
                 className="mt-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3"
               >
                 <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
-                <p className="text-green-700 font-medium">תודה על פנייתך! ניצור איתך קשר בקרוב.</p>
+                <p className="text-green-700 font-medium" role="status">{isRecoveryRequest ? "הפנייה התקבלה וסומנה כדחופה לצוות התמיכה. בינתיים אל תמחקו את נתוני המרפאה." : "תודה על פנייתך! ניצור איתך קשר בקרוב."}</p>
               </motion.div>
             )}
           </motion.div>
