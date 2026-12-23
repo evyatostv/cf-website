@@ -1,6 +1,6 @@
 // Public marketing measurement only. Never initialize on account/payment pages.
 export const META_PIXEL_ID = '1060618490333688';
-export const MARKETING_CONSENT_KEY = 'clinicflow_marketing_consent_v1';
+export const MARKETING_CONSENT_KEY = 'clinicflow_marketing_consent_v5';
 export const COOKIE_SETTINGS_EVENT = 'clinicflow:cookie-settings';
 const PUBLIC_PATHS = new Set(['/', '/start', '/start/thanks', '/features', '/pricing', '/about',
   '/clinic-software-for-private-doctors', '/clinic-software-no-subscription',
@@ -22,9 +22,19 @@ export function trackLeadEvent(event: 'LeadFormStart' | 'Lead') {
   syncMetaPixel();
 }
 
+export function readConsent() {
+  try { return localStorage.getItem(MARKETING_CONSENT_KEY); }
+  catch { return null; }
+}
+
+export function hasReplayConsent() {
+  const value = readConsent();
+  return value === 'accepted' || value === 'replay';
+}
+
 export function hasMarketingConsent() {
-  try { return localStorage.getItem(MARKETING_CONSENT_KEY) === 'accepted'; }
-  catch { return false; }
+  const value = readConsent();
+  return value === 'accepted' || value === 'marketing';
 }
 
 export function isMarketingSite(url: URL) {

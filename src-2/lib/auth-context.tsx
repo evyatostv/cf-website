@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { getPostHogClient } from './posthog';
+import { getPostHogClient, POSTHOG_CONSENT_EVENT } from './posthog';
 import { supabase } from './supabase';
 
 interface AuthContextType {
@@ -47,7 +47,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
       });
     };
+    let currentSession: Session | null = null;
+    const refreshIdentity = () => {
+      trackedUserId.current = null;
+      syncPostHogIdentity(currentSession);
+    };
+    window.addEventListener(POSTHOG_CONSENT_EVENT, refreshIdentity);
     const showSession = (current: Session | null) => {
+      currentSession = current;
       setSession(current);
       setUser(current?.user ?? null);
       setLoading(false);
@@ -82,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     return () => {
       revision++;
+      window.removeEventListener(POSTHOG_CONSENT_EVENT, refreshIdentity);
       subscription.unsubscribe();
     };
   }, []);

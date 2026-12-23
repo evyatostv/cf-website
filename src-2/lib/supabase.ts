@@ -73,7 +73,7 @@ export async function logPolicyAcceptance(
   userId: string,
   userEmail: string,
   plan: string,
-  policyVersion: string = '2026-04-07'
+  policyVersion: string = '2026-12-23'
 ): Promise<void> {
   const { error } = await supabase.from('policy_acceptances').insert({
     user_id: userId,
