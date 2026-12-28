@@ -196,7 +196,16 @@ function AccountCheckout() {
         operating_system: targetOs,
         is_upgrade: isUpgrade,
       });
-      // Redirect to the provider checkout page.
+      // Keep the same order's status page in browser history. If Grow is
+      // closed or the customer presses Back, they can resume that order.
+      if (!data.orderId) {
+        setError('לא התקבל מספר הזמנה. פנו לתמיכה לפני ניסיון נוסף.');
+        setNeedsSupport(true);
+        setProcessing(false);
+        return;
+      }
+      setProcessing(false);
+      await navigate(`/checkout/success?order=${encodeURIComponent(data.orderId)}`, { replace: true });
       window.location.href = data.paymentUrl;
     } catch (err: any) {
       if (request.signal.aborted) return;
@@ -419,7 +428,7 @@ function AccountCheckout() {
                 {processing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    מעבד תשלום...
+                    מכינים קישור לתשלום מאובטח...
                   </>
                 ) : (
                   <>
