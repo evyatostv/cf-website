@@ -1,5 +1,16 @@
 export type OrderStatus = 'loading' | 'pending' | 'paid' | 'failed' | 'review' | 'reversed' | 'unavailable' | 'connection';
 
+/** Never expose non-HTTPS URLs or credentials from a stored payment link. */
+export function validHostedPaymentUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function watchOrderStatus(
   read: () => PromiseLike<{ data: { status: string } | null; error: unknown }>,
   show: (status: OrderStatus) => void,
