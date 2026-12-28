@@ -269,10 +269,10 @@ export function DashboardPage() {
                           <button className="underline" onClick={retrySeats}>בדיקה חוזרת של מחיר הרישיון</button>
                         </div>
                       )}
-                      {seatQuote && seatQuote.paidSeats > 0 && (
+                      {seatQuote && (
                         <div className="mb-5">
-                          <Link className="underline text-[#0d47a1]" to={`/payment?plan=forever&seat=${seatQuote.targetSeat}`}>
-                            הוספת מחשב · {formatSeatPrice(seatQuote.amount)} לרישיון נוסף בתשלום חד־פעמי
+                          <Link className="flex items-center justify-center gap-2 border border-[#0d47a1] text-[#0d47a1] rounded-xl py-3 px-4 font-medium hover:bg-[#f5f7f9] transition" to={seatQuote.paidSeats > 0 ? `/payment?plan=forever&seat=${seatQuote.targetSeat}` : "/payment?plan=forever"}>
+                            {seatQuote.paidSeats > 0 ? 'הוספת רישיון' : 'רכישת רישיון'} · {formatSeatPrice(seatQuote.amount)} בתשלום חד־פעמי
                           </Link>
                         </div>
                       )}
