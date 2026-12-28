@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { usePageReturn } from '@/lib/use-page-return';
 import { useAuth } from '@/lib/auth-context';
-import { getPaidUserAccess, UserAccess, PLAN_LABELS, supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
+import { getPaidUserAccess, UserAccess, supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { ActiveDevicesSection } from '@/app/components/ActiveDevicesSection';
 import { DesktopSupportLink } from '@/app/components/DesktopSupportLink';
 import { DeleteAccountSection } from '@/app/components/DeleteAccountSection';
@@ -174,7 +174,6 @@ export function DashboardPage() {
   if (!user) return null;
 
   const hasActiveAccess = Boolean(access);
-  const planLabel = access ? PLAN_LABELS[access.plan] ?? access.plan : null;
   const memberSince = user.created_at ? new Date(user.created_at).toLocaleDateString('he-IL') : '—';
   const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'משתמש';
 
@@ -240,16 +239,6 @@ export function DashboardPage() {
                         <span className="mr-auto text-xs font-semibold bg-green-100 text-green-700 px-3 py-1 rounded-full">פעיל</span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 mb-5">
-                        <div className="bg-gradient-to-br from-[#0d47a1] to-[#00838f] rounded-xl p-4 text-white">
-                          <p className="text-xs opacity-70 mb-0.5">החבילה שלך</p>
-                          <p className="font-bold">{planLabel}</p>
-                        </div>
-                        <div className="bg-[#f5f7f9] rounded-xl p-4">
-                          <p className="text-xs text-[#6b7c93] mb-0.5">סוג רישיון</p>
-                          <p className="font-bold text-[#1a2332]">{access?.expires_at ? `עד ${new Date(access.expires_at).toLocaleDateString('he-IL')}` : licenseSummary && licenseSummary.test === licenseSummary.total && licenseSummary.test > 0 ? 'בדיקה' : 'לצמיתות'}</p>
-                        </div>
-                      </div>
 
                       
                       <section className="mb-5 rounded-xl border border-[#e1e6ec] bg-[#f5f7f9] p-4" aria-labelledby="desktop-license-heading">
@@ -405,12 +394,6 @@ export function DashboardPage() {
                           : <span className="text-amber-500">{lookupFailed ? 'הבדיקה נכשלה' : 'אין רישיון מאומת'}</span>}
                       </p>
                     </div>
-                    {planLabel && (
-                      <div>
-                        <p className="text-xs text-[#6b7c93]">חבילה</p>
-                        <p className="text-sm font-medium text-[#1a2332]">{planLabel}</p>
-                      </div>
-                    )}
                   </div>
                 </Card>
               </motion.div>
