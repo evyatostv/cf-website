@@ -68,7 +68,7 @@ test('missing, reviewed, reversed and unsuccessful orders are terminal', async (
 
 // Hosted links from a pending order are accepted only as safe HTTPS URLs.
 test('manual payment resume rejects invalid or credentialed URLs', () => {
-  const validate = vm.runInNewContext(stripTypeScriptTypes(source.replace(/^export /gm, '')) + '\\nvalidHostedPaymentUrl', { URL });
+  const validate = vm.runInNewContext(stripTypeScriptTypes(source.replace(/^export /gm, '')) + '\nvalidHostedPaymentUrl', { URL });
   assert.equal(validate('https://example.test/checkout?order=123'), 'https://example.test/checkout?order=123');
   for (const value of [undefined, null, '', 'javascript:alert(1)', 'http://example.test/', 'https://user:pass@example.test/', '/checkout']) assert.equal(validate(value), null);
 });
