@@ -239,3 +239,29 @@ test('shared keyed gateway routes creation and verification separately', async (
   assert.equal((await verify(post(event,{'x-make-callback-secret':env.MAKE_CALLBACK_SECRET}))).status,200);
   assert.deepEqual(actions,['create','readback']);
 });
+
+test('a transient merchant readback failure retries the same verified capture before granting access', async () => {
+  const {createHash}=await import('node:crypto');
+  const binding=createHash('sha256').update('42:syntheticLinkToken').digest('hex');
+  const event={orderId,transactionId:'99',transactionToken:'syntheticCaptureToken',currency:'ILS',amount:149900,status:'paid'};
+  const auth={'x-make-callback-secret':env.MAKE_CALLBACK_SECRET};
+  const actual={transactionId:'99',transactionToken:event.transactionToken,paymentLinkProcessId:'42',
+    paymentLinkProcessToken:'syntheticLinkToken',statusCode:2,status:'שולם',sum:'1499.00'};
+  for (const mode of ['recovered','unavailable','mismatch']) {
+    let lookups=0,settlements=0;
+    const db={from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{grow_link_digest:binding}})}),
+      rpc:async(name,args)=>{assert.equal(name,'fulfill_grow_order');assert.equal(args.p_order_id,orderId);assert.equal(args.p_transaction_id,'99');settlements++;return {data:'PAID'};}};
+    const handler=load('grow-webhook',db,env,async (url,init)=>{
+      assert.equal(url,'https://secure.meshulam.co.il/api/light/server/1.0/getTransactionInfo');
+      assert.equal(init.body.get('transactionId'),'99');lookups++;
+      if(mode==='unavailable'||(mode==='recovered'&&lookups===1)) return new Response('',{status:503});
+      return Response.json({status:1,data:mode==='mismatch'?{...actual,sum:'0.01'}:actual});
+    });
+    const result=await handler(post(event,auth));
+    assert.equal(result.status,mode==='recovered'?200:mode==='unavailable'?503:409);
+    assert.equal(lookups,mode==='mismatch'?1:2);
+    assert.equal(settlements,mode==='recovered'?1:0);
+    if(mode==='recovered') assert.equal((await result.json()).licenseActivated,true);
+  }
+});
+

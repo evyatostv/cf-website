@@ -45,12 +45,24 @@ Deno.serve(async (req) => {
   const { data: order, error: lookupError } = await db.from('orders')
     .select('grow_link_digest').eq('id', orderId).eq('payment_provider', 'grow_make').maybeSingle();
   if (lookupError || !order?.grow_link_digest) return json({ error: 'Order binding unavailable' }, 503);
+  const verify = () => verifyGrowPayment(order.grow_link_digest, transactionId, body.transactionToken,
+    readback, orderId, amount, currency, body.paymentLinkProcessId, body.paymentLinkProcessToken);
+  let verified: boolean;
+  const verificationStartedAt = Date.now();
   try {
-    if (!await verifyGrowPayment(order.grow_link_digest, transactionId, body.transactionToken,
-      readback, orderId, amount, currency, body.paymentLinkProcessId, body.paymentLinkProcessToken)) return json({ error: 'Unverified payment' }, 409);
+    try {
+      verified = await verify();
+    } catch (error) {
+      // A brief network/provider failure must not strand a paid customer.
+      // Retry only a failed read of the same charge/link, never a mismatch or
+      // a payment creation; leave time for the callback's own retry policy.
+      if (Date.now() - verificationStartedAt >= 5_000) throw error;
+      verified = await verify();
+    }
   } catch {
     return json({ error: 'Merchant verification unavailable' }, 503);
   }
+  if (!verified) return json({ error: 'Unverified payment' }, 409);
   const { data, error } = await db.rpc('fulfill_grow_order', {
     p_order_id: orderId,
     p_transaction_id: transactionId,
@@ -79,3 +91,4 @@ Deno.serve(async (req) => {
   await recordAuditEvent(db, { eventType: 'payment_callback', outcome: data === 'PAID' || data === 'REFUNDED' ? 'success' : 'failure', orderId, provider: 'grow', amount, currency, correlationId: transactionId, metadata: { status } });
   return json({ ok: true, licenseActivated: data === 'PAID' });
 });
+
