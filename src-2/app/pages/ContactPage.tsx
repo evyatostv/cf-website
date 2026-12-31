@@ -44,13 +44,24 @@ const CONTACT_COPY = {
     messageTag: "פנייה לשיתוף פעולה",
     source: "partnership-request",
   },
+  support: {
+    heading: "אנחנו כאן לעזור",
+    accent: "נפתור את זה יחד",
+    intro: "יש קושי בהתקנה, בגישה או בשחזור? השאירו את פרטי התקלה ונחזור אליכם. אין צורך לשלוח מידע על מטופלים.",
+    formHeading: "פנייה לתמיכה טכנית",
+    submitLabel: "שליחת פנייה לתמיכה",
+    messagePlaceholder: "מה קרה, באיזה מסך, ומה קוד התקלה אם הופיע? אל תצרפו נתוני מטופלים.",
+    defaultMessage: "אני זקוק/ה לעזרה עם ClinicFlow.",
+    messageTag: "תמיכה טכנית — לטיפול דחוף",
+    source: "urgent-support",
+  },
 };
 
 export function ContactPage() {
   const submitLead = useSubmitLead();
   const [searchParams] = useSearchParams();
   const intent = searchParams.get("intent");
-  const copy = intent === "demo" || intent === "partnership" ? CONTACT_COPY[intent] : CONTACT_COPY.general;
+  const copy = intent === "demo" || intent === "partnership" || intent === "support" ? CONTACT_COPY[intent] : CONTACT_COPY.general;
   const isPartnershipRequest = intent === "partnership";
   const [formData, setFormData] = useState({
     name: "",
@@ -89,7 +100,8 @@ export function ContactPage() {
       const source = copy.source
         ? [copy.source, attributionSource, `landing:${landingPath}`].filter(Boolean).join("/")
         : [attributionSource || "contact-page", `landing:${landingPath}`].join("/");
-      const message = formData.message.trim() || copy.defaultMessage;
+      const issue = searchParams.get('issue')?.slice(0, 80);
+      const message = `${issue ? `קוד תקלה: ${issue}\n` : ''}${formData.message.trim() || copy.defaultMessage}`;
 
       const res = await submitLead({
         name: formData.name,

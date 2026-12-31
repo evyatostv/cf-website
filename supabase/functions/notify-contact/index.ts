@@ -58,14 +58,15 @@ type Contact = {
 
 async function deliver(contact: Contact, channel: string) {
   const record = contact;
-  const { name, email, phone, message, created_at } = record as {
-    name?: unknown; email?: unknown; phone?: unknown; message?: unknown; created_at?: unknown;
+  const { name, email, phone, message, source, created_at } = record as {
+    name?: unknown; email?: unknown; phone?: unknown; message?: unknown; source?: unknown; created_at?: unknown;
   };
 
   // BE-006: require the minimum fields a contact message must carry. Reject
   // early rather than sending an empty/garbage notification email.
   const nameStr = typeof name === "string" ? name.trim() : "";
   const messageStr = typeof message === "string" ? message.trim() : "";
+  const isUrgentSupport = typeof source === 'string' && source.startsWith('urgent-support');
   if (!nameStr || !messageStr) {
     throw new Error('invalid_contact');
   }
@@ -120,7 +121,7 @@ async function deliver(contact: Contact, channel: string) {
   const key = `contact-${channel}:${contact.id}`;
   if (channel === 'internal') {
     const sent = await sendEmail({ from: NOTIFY_FROM, to: NOTIFY_EMAIL, replyTo: emailValid ? emailStr : undefined,
-      subject: `פנייה חדשה מ-${nameStr}`, html: emailHtml, idempotencyKey: key });
+      subject: isUrgentSupport ? `דחוף · תמיכה טכנית ClinicFlow · ${nameStr}` : `פנייה חדשה מ-${nameStr}`, html: emailHtml, idempotencyKey: key });
     if (!sent.id) throw new Error('missing_email_receipt');
   } else if (channel === 'reply') {
     if (!emailValid) throw new Error('invalid_recipient');
